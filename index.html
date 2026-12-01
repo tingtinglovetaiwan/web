@@ -1,206 +1,692 @@
+
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>小安的怪獸世界 - 67攻擊！</title>
-    <style>
-        body {
-            font-family: 'Microsoft JhengHei', sans-serif;
-            background: linear-gradient(135deg, #1a1a1a, #2c3e50);
-            color: #ffffff;
-            text-align: center;
-            margin: 0;
-            padding: 20px;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-        .game-container {
-            width: 100%;
-            max-width: 600px;
-            background: rgba(44, 44, 44, 0.9);
-            padding: 30px;
-            border-radius: 20px;
-            box-shadow: 0 0 30px rgba(0,0,0,0.8);
-            border: 2px solid #444;
-        }
-        .battlefield {
-            display: flex;
-            justify-content: space-around;
-            align-items: center;
-            margin: 30px 0;
-        }
-        .character-box {
-            text-align: center;
-            width: 40%;
-        }
-        .character-img {
-            width: 130px;
-            height: 130px;
-            object-fit: cover;
-            border-radius: 50%;
-            border: 4px solid #ffcc00;
-            background-color: #444;
-            box-shadow: 0 0 15px rgba(255, 204, 0, 0.4);
-        }
-        .monster-display {
-            font-size: 80px;
-            height: 130px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            animation: float 2s infinite ease-in-out;
-        }
-        @keyframes float {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-10px); }
-        }
-        .stats {
-            font-size: 16px;
-            margin-top: 10px;
-            font-weight: bold;
-        }
-        .attack-btn {
-            background: linear-gradient(45deg, #ff4757, #ff6b81);
-            color: white;
-            border: none;
-            padding: 15px 40px;
-            font-size: 22px;
-            font-weight: bold;
-            border-radius: 50px;
-            cursor: pointer;
-            transition: 0.2s;
-            box-shadow: 0 5px 15px rgba(255, 71, 87, 0.4);
-        }
-        .attack-btn:hover {
-            transform: scale(1.05);
-            box-shadow: 0 8px 20px rgba(255, 71, 87, 0.6);
-        }
-        .attack-btn:active {
-            transform: scale(0.95);
-        }
-        #log {
-            margin-top: 25px;
-            height: 120px;
-            background: #111;
-            border-radius: 10px;
-            padding: 12px;
-            overflow-y: auto;
-            text-align: left;
-            font-family: monospace;
-            font-size: 14px;
-            color: #00ffcc;
-            border: 1px solid #333;
-        }
-        .vs-text {
-            font-size: 32px;
-            font-weight: 900;
-            color: #ffcc00;
-            text-shadow: 0 0 10px rgba(255, 204, 0, 0.5);
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>海洋大學公關部：洞窟之戰</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Microsoft JhengHei", sans-serif;
+    background: linear-gradient(135deg, #071b35, #142e50, #321c49);
+    color: white;
+    min-height: 100vh;
+    text-align: center;
+}
+
+header {
+    padding: 35px 15px;
+    background: rgba(0,0,0,0.35);
+}
+
+h1 {
+    font-size: 36px;
+    color: #ffd166;
+}
+
+.subtitle {
+    color: #b9d8ff;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+    padding: 20px;
+}
+
+.boss-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 18px;
+}
+
+.boss-card {
+    background: rgba(255,255,255,0.1);
+    border: 2px solid #526b91;
+    border-radius: 15px;
+    padding: 15px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.boss-card:hover {
+    transform: translateY(-6px);
+    border-color: #ffd166;
+    background: rgba(255,255,255,0.18);
+}
+
+.boss-card img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 10px;
+    background: #263c5b;
+}
+
+button {
+    border: none;
+    padding: 13px 22px;
+    border-radius: 9px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    margin: 5px;
+    transition: 0.2s;
+}
+
+button:hover {
+    transform: scale(1.05);
+    filter: brightness(1.15);
+}
+
+.attack {
+    background: #e85d75;
+    color: white;
+}
+
+.defend {
+    background: #4a90e2;
+    color: white;
+}
+
+.heal {
+    background: #42b883;
+    color: white;
+}
+
+.back {
+    background: #65758b;
+    color: white;
+}
+
+#battle {
+    display: none;
+}
+
+.fight-area {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-top: 25px;
+}
+
+.character {
+    background: rgba(255,255,255,0.1);
+    padding: 20px;
+    border-radius: 15px;
+    border: 1px solid #60789b;
+}
+
+.character img {
+    width: 100%;
+    max-width: 230px;
+    height: 220px;
+    object-fit: cover;
+    border-radius: 12px;
+    background: #263c5b;
+}
+
+.hp-bar {
+    height: 20px;
+    background: #39485a;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 12px 0;
+}
+
+.hp-fill {
+    height: 100%;
+    background: #42d392;
+    width: 100%;
+    transition: width 0.3s;
+}
+
+.boss-hp {
+    background: #ed596c;
+}
+
+.log {
+    background: rgba(0,0,0,0.4);
+    padding: 15px;
+    border-radius: 12px;
+    margin-top: 20px;
+    min-height: 110px;
+    text-align: left;
+    line-height: 1.8;
+}
+
+.skills {
+    color: #ffd166;
+    font-size: 14px;
+}
+
+#result {
+    font-size: 27px;
+    color: #ffd166;
+    margin: 20px;
+    font-weight: bold;
+}
+
+.actions {
+    margin-top: 20px;
+}
+
+@media(max-width:600px) {
+    h1 { font-size: 25px; }
+    .fight-area { grid-template-columns: 1fr; }
+}
+</style>
 </head>
+
 <body>
 
-    <div class="game-container">
-        <h1>⚔️ 小安的怪獸世界 ⚔️</h1>
-        <p style="color: #aaa; font-size: 14px;">生存於充滿怪獸的異世界，擊敗一隻，更強的怪獸即將降臨！</p>
+<header>
+    <h1>⚔️ 海洋大學公關部：洞窟之戰 ⚔️</h1>
+    <p class="subtitle">主角：黃俊凱 ｜ 挑戰公關部五大守護者</p>
+</header>
 
-        <div class="battlefield">
-            <!-- 主角小安 -->
-            <div class="character-box">
-                <h3 style="margin-bottom: 10px;">小安</h3>
-                <img id="player-img" class="character-img" alt="小安照片">
-                <div class="stats">攻擊力: <span style="color: #ff4757;">67</span></div>
-            </div>
+<div class="container">
 
-            <div class="vs-text">VS</div>
+<!-- 選擇BOSS -->
 
-            <!-- 怪獸 -->
-            <div class="character-box">
-                <h3 id="monster-name" style="margin-bottom: 10px;">初階史萊姆</h3>
-                <div id="monster-avatar" class="monster-display">👾</div>
-                <div class="stats">血量: <span id="monster-hp" style="color: #2ed573;">100</span> / <span id="monster-max-hp">100</span></div>
+<section id="selection">
+    <h2>🏰 選擇你要挑戰的 Boss</h2>
+    <p>傳說海洋大學公關部洞窟裡住著五位強大的守護者。</p>
+
+    <div class="boss-list" id="bossList"></div>
+</section>
+
+<!-- 戰鬥畫面 -->
+
+<section id="battle">
+
+    <h2 id="battleTitle">戰鬥開始！</h2>
+
+    <div class="fight-area">
+
+        <div class="character">
+            <h2>🛡️ 黃俊凱</h2>
+            <img
+                src="https://placehold.co/400x400/183153/ffffff?text=Huang+Junkai"
+                alt="黃俊凱"
+            >
+
+            <p>主角</p>
+
+            <p id="playerHpText">HP：500 / 500</p>
+
+            <div class="hp-bar">
+                <div class="hp-fill" id="playerHpBar"></div>
             </div>
         </div>
 
-        <!-- 攻擊按鈕 -->
-        <button class="attack-btn" onclick="attackMonster()">🔥 使用 67 攻擊！</button>
+        <div class="character">
+            <h2 id="bossName">Boss</h2>
+            <img id="bossImage" src="" alt="Boss">
 
-        <!-- 戰鬥紀錄 -->
-        <div id="log">【系統】小安進入了怪獸世界，遭遇了敵人！準備迎戰！</div>
+            <p>洞窟守護者</p>
+
+            <p id="bossHpText">HP：500 / 500</p>
+
+            <div class="hp-bar">
+                <div class="hp-fill boss-hp" id="bossHpBar"></div>
+            </div>
+
+            <div class="skills" id="bossSkills"></div>
+        </div>
+
     </div>
 
-    <script>
-        // ==========================================
-        // 🛠️ 在這裡填入你的連結 (直接替換引號裡面的網址)
-        // ==========================================
-        const XIAOAN_IMAGE_URL = "https://files.catbox.moe/zw8vg1.JPG";
-        const ATTACK_SOUND_URL = "https://files.catbox.moe/o7kbw0.mp3";
-        // ==========================================
+    <div class="actions">
+        <h3>選擇你的行動</h3>
 
-        // 初始化載入圖片與音效
-        document.getElementById('player-img').src = XIAOAN_IMAGE_URL;
-        const attackSound = new Audio(ATTACK_SOUND_URL);
+        <button class="attack" onclick="playerAttack()">
+            ⚔️ 普通攻擊
+        </button>
 
-        // 遊戲狀態變數
-        let monsterLevel = 1;
-        let currentMonsterHp = 100;
-        let maxMonsterHp = 100;
-        let monsterName = "初階史萊姆";
-        
-        const monsterIcons = ["👾", "🐉", "👹", "🤖", "👽", "👿", "🦖", "💀"];
-        const monsterNamesList = [
-            "初階史萊姆", "狂暴野豬", "熔岩巨獸", "深淵惡魔", 
-            "機械霸王龍", "暗影魔王", "毀滅者·克蘇魯", "次元主宰"
-        ];
+        <button class="defend" onclick="playerDefend()">
+            🛡️ 防禦
+        </button>
 
-        function attackMonster() {
-            const logBox = document.getElementById('log');
+        <button class="heal" onclick="playerHeal()">
+            💚 恢復生命
+        </button>
+    </div>
 
-            // 1. 播放音效
-            attackSound.currentTime = 0;
-            attackSound.play().catch(error => {
-                console.log("音效無法自動播放或網址無效");
-            });
+    <div class="log" id="battleLog">
+        戰鬥即將開始！
+    </div>
 
-            // 2. 扣除血量 (固定 67 傷害)
-            let damage = 67;
-            currentMonsterHp -= damage;
-            if (currentMonsterHp < 0) currentMonsterHp = 0;
+    <div id="result"></div>
 
-            // 3. 更新畫面
-            document.getElementById('monster-hp').innerText = currentMonsterHp;
+    <button class="back" onclick="backToMenu()">
+        返回 Boss 選擇
+    </button>
 
-            // 4. 寫入戰鬥紀錄
-            logBox.innerHTML += `<br>💥 小安使出 **67攻擊**！對 ${monsterName} 造成 <span style="color:#ff4757;">${damage}</span> 點傷害。`;
-            logBox.scrollTop = logBox.scrollHeight;
+</section>
 
-            // 5. 判斷怪獸是否死亡
-            if (currentMonsterHp <= 0) {
-                monsterLevel++;
-                logBox.innerHTML += `<br><span style="color: #ffd700; font-weight:bold;">🎉 恭喜！${monsterName} 被消滅了！更強的怪獸出現了！</span>`;
-                spawnNewMonster();
-            }
+</div>
+
+<script>
+
+// =================================
+// BOSS 資料設定區
+// 可以修改照片網址、血量、技能
+// =================================
+
+const bosses = [
+
+{
+    name: "莊喻丞",
+    image: "https://placehold.co/400x400/183153/ffffff?text=Zhuang",
+    hp: 450,
+    attack: 45,
+    skills: [
+        {
+            name: "公關震撼波",
+            damage: 65
+        },
+        {
+            name: "洞窟召喚術",
+            damage: 85
+        }
+    ]
+},
+
+{
+    name: "林大維",
+    image: "https://placehold.co/400x400/183153/ffffff?text=Lin",
+    hp: 550,
+    attack: 40,
+    skills: [
+        {
+            name: "維度衝擊",
+            damage: 70
+        },
+        {
+            name: "大維領域",
+            damage: 95
+        }
+    ]
+},
+
+{
+    name: "梁詠程",
+    image: "https://placehold.co/400x400/183153/ffffff?text=Liang",
+    hp: 400,
+    attack: 60,
+    skills: [
+        {
+            name: "詠程連擊",
+            damage: 75
+        },
+        {
+            name: "音波共鳴",
+            damage: 105
+        }
+    ]
+},
+
+{
+    name: "黃予臻",
+    image: "https://placehold.co/400x400/183153/ffffff?text=Huang",
+    hp: 500,
+    attack: 50,
+    skills: [
+        {
+            name: "予臻閃光",
+            damage: 80
+        },
+        {
+            name: "黃金結界",
+            damage: 100
+        }
+    ]
+},
+
+{
+    name: "薛佩瑜",
+    image: "https://placehold.co/400x400/183153/ffffff?text=Xue",
+    hp: 600,
+    attack: 35,
+    skills: [
+        {
+            name: "佩瑜幻境",
+            damage: 75
+        },
+        {
+            name: "終極公關風暴",
+            damage: 110
+        }
+    ]
+}
+
+];
+
+// =================================
+// 遊戲基本資料
+// =================================
+
+let playerHp = 500;
+let bossHp = 0;
+let currentBoss = null;
+let maxBossHp = 0;
+let defending = false;
+let gameOver = false;
+let busy = false;
+
+// =================================
+// 顯示 BOSS 選擇
+// =================================
+
+function renderBosses() {
+
+    const list = document.getElementById("bossList");
+
+    list.innerHTML = "";
+
+    bosses.forEach((boss, index) => {
+
+        const card = document.createElement("div");
+        card.className = "boss-card";
+
+        const img = document.createElement("img");
+        img.src = boss.image;
+        img.alt = boss.name;
+
+        img.onerror = () => {
+            img.src = "https://placehold.co/400x400/183153/ffffff?text=Boss";
+        };
+
+        const title = document.createElement("h3");
+        title.textContent = boss.name;
+
+        const hp = document.createElement("p");
+        hp.textContent = "HP：" + boss.hp;
+
+        const skill = document.createElement("p");
+        skill.textContent =
+            "技能：" + boss.skills[0].name + "、" + boss.skills[1].name;
+
+        card.append(img, title, hp, skill);
+
+        card.onclick = () => startBattle(index);
+
+        list.appendChild(card);
+
+    });
+
+}
+
+// =================================
+// 開始戰鬥
+// =================================
+
+function startBattle(index) {
+
+    currentBoss = bosses[index];
+
+    playerHp = 500;
+    bossHp = currentBoss.hp;
+    maxBossHp = currentBoss.hp;
+
+    defending = false;
+    gameOver = false;
+    busy = false;
+
+    document.getElementById("selection").style.display = "none";
+    document.getElementById("battle").style.display = "block";
+
+    document.getElementById("battleTitle").textContent =
+        "⚔️ 黃俊凱 VS " + currentBoss.name;
+
+    document.getElementById("bossName").textContent =
+        currentBoss.name;
+
+    document.getElementById("bossImage").src =
+        currentBoss.image;
+
+    document.getElementById("bossImage").onerror = function() {
+        this.src = "https://placehold.co/400x400/183153/ffffff?text=Boss";
+    };
+
+    document.getElementById("bossSkills").innerHTML =
+        "技能一：" + currentBoss.skills[0].name +
+        "<br>技能二：" + currentBoss.skills[1].name;
+
+    document.getElementById("result").textContent = "";
+
+    document.getElementById("battleLog").innerHTML =
+        "🔥 " + currentBoss.name +
+        " 出現在洞窟深處！黃俊凱準備迎戰！";
+
+    updateUI();
+
+}
+
+// =================================
+// 更新血量畫面
+// =================================
+
+function updateUI() {
+
+    document.getElementById("playerHpText").textContent =
+        "HP：" + playerHp + " / 500";
+
+    document.getElementById("bossHpText").textContent =
+        "HP：" + bossHp + " / " + maxBossHp;
+
+    document.getElementById("playerHpBar").style.width =
+        (playerHp / 500 * 100) + "%";
+
+    document.getElementById("bossHpBar").style.width =
+        (bossHp / maxBossHp * 100) + "%";
+
+}
+
+// =================================
+// 戰鬥紀錄
+// =================================
+
+function log(message) {
+
+    const box = document.getElementById("battleLog");
+
+    box.innerHTML = message + "<br>" + box.innerHTML;
+
+}
+
+// =================================
+// 玩家普通攻擊
+// =================================
+
+function playerAttack() {
+
+    if (gameOver || busy) return;
+
+    busy = true;
+
+    const damage = Math.floor(Math.random() * 31) + 40;
+
+    bossHp = Math.max(0, bossHp - damage);
+
+    log("⚔️ 黃俊凱發動普通攻擊！造成 " + damage + " 點傷害！");
+
+    updateUI();
+
+    if (checkResult()) return;
+
+    bossTurn();
+
+}
+
+// =================================
+// 玩家防禦
+// =================================
+
+function playerDefend() {
+
+    if (gameOver || busy) return;
+
+    busy = true;
+
+    defending = true;
+
+    log("🛡️ 黃俊凱進入防禦姿態！本回合受到的傷害減半！");
+
+    bossTurn();
+
+}
+
+// =================================
+// 玩家恢復
+// =================================
+
+function playerHeal() {
+
+    if (gameOver || busy) return;
+
+    busy = true;
+
+    const recovery = 90;
+
+    const oldHp = playerHp;
+
+    playerHp = Math.min(500, playerHp + recovery);
+
+    log("💚 黃俊凱使用恢復術！恢復 " +
+        (playerHp - oldHp) + " 點生命！");
+
+    updateUI();
+
+    bossTurn();
+
+}
+
+// =================================
+// BOSS 回合
+// =================================
+
+function bossTurn() {
+
+    setTimeout(() => {
+
+        if (gameOver) {
+            busy = false;
+            return;
         }
 
-        function spawnNewMonster() {
-            // 每過一隻，血量等比提升，越來越難打
-            maxMonsterHp = Math.floor(maxMonsterHp * 1.6) + 35;
-            currentMonsterHp = maxMonsterHp;
+        const useSkill = Math.random() < 0.6;
 
-            let nameIndex = (monsterLevel - 1) % monsterNamesList.length;
-            let iconIndex = (monsterLevel - 1) % monsterIcons.length;
-            
-            monsterName = `[Lv.${monsterLevel}] ` + monsterNamesList[nameIndex];
-            
-            document.getElementById('monster-name').innerText = monsterName;
-            document.getElementById('monster-avatar').innerText = monsterIcons[iconIndex];
-            document.getElementById('monster-hp').innerText = currentMonsterHp;
-            document.getElementById('monster-max-hp').innerText = maxMonsterHp;
+        let damage;
+        let message;
+
+        if (useSkill) {
+
+            const skillIndex = Math.floor(Math.random() * 2);
+
+            const skill = currentBoss.skills[skillIndex];
+
+            damage = skill.damage;
+
+            message = "💥 " + currentBoss.name +
+                " 使用了【" + skill.name + "】！";
+
+        } else {
+
+            damage = currentBoss.attack;
+
+            message = "👊 " + currentBoss.name +
+                " 發動普通攻擊！";
+
         }
-    </script>
+
+        if (defending) {
+            damage = Math.floor(damage / 2);
+            message += " 黃俊凱成功防禦，傷害減半！";
+        }
+
+        playerHp = Math.max(0, playerHp - damage);
+
+        log(message + " 造成 " + damage + " 點傷害！");
+
+        defending = false;
+
+        updateUI();
+
+        if (!checkResult()) {
+            busy = false;
+        }
+
+    }, 700);
+
+}
+
+// =================================
+// 勝負判定
+// =================================
+
+function checkResult() {
+
+    if (bossHp <= 0) {
+
+        gameOver = true;
+
+        document.getElementById("result").textContent =
+            "🏆 勝利！黃俊凱成功擊敗 " + currentBoss.name + "！";
+
+        log("🎉 洞窟守護者已被擊敗！");
+
+        return true;
+
+    }
+
+    if (playerHp <= 0) {
+
+        gameOver = true;
+
+        document.getElementById("result").textContent =
+            "💀 挑戰失敗！黃俊凱需要重新修練！";
+
+        log("黃俊凱暫時退出了戰鬥。");
+
+        return true;
+
+    }
+
+    return false;
+
+}
+
+// =================================
+// 返回選單
+// =================================
+
+function backToMenu() {
+
+    document.getElementById("battle").style.display = "none";
+
+    document.getElementById("selection").style.display = "block";
+
+    currentBoss = null;
+
+    renderBosses();
+
+}
+
+// =================================
+// 初始化
+// =================================
+
+renderBosses();
+
+</script>
+
 </body>
 </html>
