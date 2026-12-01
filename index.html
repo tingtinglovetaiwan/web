@@ -107,6 +107,7 @@ button:hover {
 
 #battle {
     display: none;
+    position: relative;
 }
 
 .fight-area {
@@ -177,10 +178,180 @@ button:hover {
     margin-top: 20px;
 }
 
+/* ===== 戰鬥特效 ===== */
+
+#battleTitle {
+    color: #ffe08a;
+    text-shadow: 0 0 12px rgba(255,190,70,.75), 0 3px 8px #000;
+    letter-spacing: 2px;
+}
+
+.arena-banner {
+    margin: 12px auto 18px;
+    padding: 12px 16px;
+    max-width: 760px;
+    border: 1px solid rgba(255,209,102,.55);
+    border-radius: 12px;
+    background: linear-gradient(90deg, rgba(120,25,35,.55), rgba(12,20,40,.85), rgba(120,25,35,.55));
+    box-shadow: 0 0 22px rgba(255,90,70,.18), inset 0 0 18px rgba(255,255,255,.05);
+    color: #ffe6b0;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.fight-area {
+    position: relative;
+    padding: 18px;
+    border: 1px solid rgba(255,209,102,.35);
+    border-radius: 20px;
+    background:
+      radial-gradient(ellipse at 50% 100%, rgba(140,70,40,.28), transparent 58%),
+      linear-gradient(180deg, rgba(5,12,27,.35), rgba(0,0,0,.55));
+    box-shadow: 0 15px 45px rgba(0,0,0,.35), inset 0 0 35px rgba(0,0,0,.35);
+    overflow: hidden;
+}
+
+.fight-area::before {
+    content: "⚔";
+    position: absolute;
+    left: 50%;
+    top: 45%;
+    transform: translate(-50%,-50%);
+    font-size: clamp(65px, 12vw, 130px);
+    color: rgba(255,220,150,.07);
+    pointer-events: none;
+}
+
+.character {
+    position: relative;
+    z-index: 1;
+    overflow: visible;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.character img {
+    border: 3px solid rgba(255,220,150,.45);
+    box-shadow: 0 0 22px rgba(80,160,255,.15);
+    transition: filter .2s, transform .2s;
+}
+
+#bossCard img {
+    border-color: rgba(255,100,110,.65);
+    box-shadow: 0 0 25px rgba(255,60,75,.18);
+}
+
+.character.hit {
+    animation: hitShake .38s ease;
+}
+
+.character.attack-motion {
+    animation: attackLunge .42s ease;
+}
+
+.character.heal-glow {
+    animation: healGlow .75s ease;
+}
+
+.character.defend-glow {
+    animation: defendGlow .65s ease;
+}
+
+@keyframes hitShake {
+    0%,100% { transform: translateX(0); filter: brightness(1); }
+    20% { transform: translateX(-9px); filter: brightness(1.8) saturate(1.4); }
+    45% { transform: translateX(8px); }
+    70% { transform: translateX(-5px); }
+}
+
+@keyframes attackLunge {
+    0% { transform: translateX(0) scale(1); }
+    45% { transform: translateX(18px) scale(1.035); }
+    100% { transform: translateX(0) scale(1); }
+}
+
+@keyframes healGlow {
+    0%,100% { box-shadow: 0 0 0 rgba(66,211,146,0); }
+    50% { box-shadow: 0 0 35px rgba(66,211,146,.75); border-color: #42d392; }
+}
+
+@keyframes defendGlow {
+    0%,100% { box-shadow: 0 0 0 rgba(74,144,226,0); }
+    50% { box-shadow: 0 0 32px rgba(74,144,226,.8); border-color: #75bdff; }
+}
+
+.damage-number {
+    position: absolute;
+    z-index: 5;
+    left: 50%;
+    top: 42%;
+    transform: translate(-50%,0);
+    color: #fff2a8;
+    font-size: 36px;
+    font-weight: 900;
+    text-shadow: 0 3px 5px #000, 0 0 15px #ff4b4b;
+    pointer-events: none;
+    animation: damageFloat .9s ease-out forwards;
+}
+
+.damage-number.heal-number {
+    color: #7dffb4;
+    text-shadow: 0 3px 5px #000, 0 0 15px #31d98b;
+}
+
+@keyframes damageFloat {
+    0% { opacity: 0; transform: translate(-50%,18px) scale(.65); }
+    20% { opacity: 1; transform: translate(-50%,0) scale(1.25); }
+    100% { opacity: 0; transform: translate(-50%,-65px) scale(1); }
+}
+
+#battleLog {
+    max-height: 175px;
+    overflow-y: auto;
+    border: 1px solid rgba(255,209,102,.25);
+    box-shadow: inset 0 0 18px rgba(0,0,0,.3);
+}
+
+#turnStatus {
+    min-height: 30px;
+    margin: 12px auto;
+    color: #ffd166;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+#battle.flash {
+    animation: screenFlash .22s ease;
+}
+
+@keyframes screenFlash {
+    0%,100% { filter: brightness(1); }
+    45% { filter: brightness(1.55); }
+}
+
+.actions button {
+    min-width: 135px;
+    box-shadow: 0 5px 0 rgba(0,0,0,.28);
+}
+
+.actions button:active {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 rgba(0,0,0,.28);
+}
+
+.actions button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+    transform: none;
+}
+
 @media(max-width:600px) {
     h1 { font-size: 25px; }
-    .fight-area { grid-template-columns: 1fr; }
+    .fight-area { grid-template-columns: 1fr; padding: 10px; }
+    .character { padding: 12px; }
+    .character img { height: 175px; }
+    .damage-number { font-size: 29px; }
 }
+
 </style>
 </head>
 
@@ -193,32 +364,33 @@ button:hover {
 
 <div class="container">
 
-<!-- 選擇BOSS -->
-
 <section id="selection">
     <h2>🏰 選擇你要挑戰的 Boss</h2>
     <p>傳說海洋大學公關部洞窟裡住著五位強大的守護者。</p>
-
     <div class="boss-list" id="bossList"></div>
 </section>
-
-<!-- 戰鬥畫面 -->
 
 <section id="battle">
 
     <h2 id="battleTitle">戰鬥開始！</h2>
 
+    <div class="arena-banner">
+        ⚔ 海洋大學公關部洞窟・決戰競技場 ⚔
+    </div>
+
+    <div id="turnStatus">等待挑戰者進場……</div>
+
     <div class="fight-area">
 
-        <div class="character">
+        <div class="character" id="playerCard">
             <h2>🛡️ 黃俊凱</h2>
+
             <img
-                src="https://placehold.co/400x400/183153/ffffff?text=Huang+Junkai"
+                src="https://cdn.phototourl.com/anon/2026-12-01-c1aa4447-5094-4dce-8052-c1351ed12747.jpg"
                 alt="黃俊凱"
             >
 
             <p>主角</p>
-
             <p id="playerHpText">HP：500 / 500</p>
 
             <div class="hp-bar">
@@ -226,12 +398,12 @@ button:hover {
             </div>
         </div>
 
-        <div class="character">
+        <div class="character" id="bossCard">
             <h2 id="bossName">Boss</h2>
+
             <img id="bossImage" src="" alt="Boss">
 
             <p>洞窟守護者</p>
-
             <p id="bossHpText">HP：500 / 500</p>
 
             <div class="hp-bar">
@@ -327,7 +499,7 @@ const bosses = [
             damage: 75
         },
         {
-            name: "喝酒後家暴之拳",
+            name: "喝酒後家暴",
             damage: 105
         }
     ]
@@ -462,6 +634,8 @@ function startBattle(index) {
 
     document.getElementById("result").textContent = "";
 
+    setTurnStatus("⚔ 戰鬥開始！輪到黃俊凱行動！");
+
     document.getElementById("battleLog").innerHTML =
         "🔥 " + currentBoss.name +
         " 出現在洞窟深處！黃俊凱準備迎戰！";
@@ -499,6 +673,55 @@ function log(message) {
     const box = document.getElementById("battleLog");
 
     box.innerHTML = message + "<br>" + box.innerHTML;
+    box.scrollTop = 0;
+
+}
+
+// =================================
+// 戰鬥動畫工具
+// =================================
+
+function animateCard(id, className) {
+
+    const card = document.getElementById(id);
+
+    card.classList.remove(
+        "hit",
+        "attack-motion",
+        "heal-glow",
+        "defend-glow"
+    );
+
+    void card.offsetWidth;
+
+    card.classList.add(className);
+
+    setTimeout(() => card.classList.remove(className), 850);
+
+}
+
+function showNumber(id, amount, type = "damage") {
+
+    const card = document.getElementById(id);
+
+    const number = document.createElement("div");
+
+    number.className =
+        "damage-number" +
+        (type === "heal" ? " heal-number" : "");
+
+    number.textContent =
+        (type === "heal" ? "+" : "-") + amount;
+
+    card.appendChild(number);
+
+    setTimeout(() => number.remove(), 950);
+
+}
+
+function setTurnStatus(message) {
+
+    document.getElementById("turnStatus").textContent = message;
 
 }
 
@@ -516,7 +739,20 @@ function playerAttack() {
 
     bossHp = Math.max(0, bossHp - damage);
 
-    log("⚔️ 黃俊凱發動普通攻擊！造成 " + damage + " 點傷害！");
+    animateCard("playerCard", "attack-motion");
+    animateCard("bossCard", "hit");
+
+    showNumber("bossCard", damage);
+
+    document.getElementById("battle").classList.add("flash");
+
+    setTimeout(() => {
+        document.getElementById("battle").classList.remove("flash");
+    }, 250);
+
+    setTurnStatus("⚔ 黃俊凱發動攻擊！");
+
+    log("⚔️ 黃俊凱揮出強力一擊！造成 " + damage + " 點傷害！");
 
     updateUI();
 
@@ -538,14 +774,18 @@ function playerDefend() {
 
     defending = true;
 
-    log("🛡️ 黃俊凱進入防禦姿態！本回合受到的傷害減半！");
+    animateCard("playerCard", "defend-glow");
+
+    setTurnStatus("🛡 黃俊凱架起防禦！");
+
+    log("🛡️ 黃俊凱架起防禦姿態！下一次受到的傷害減半！");
 
     bossTurn();
 
 }
 
 // =================================
-// 玩家恢復
+// 玩家恢復生命
 // =================================
 
 function playerHeal() {
@@ -560,8 +800,15 @@ function playerHeal() {
 
     playerHp = Math.min(500, playerHp + recovery);
 
-    log("💚 黃俊凱使用恢復術！恢復 " +
-        (playerHp - oldHp) + " 點生命！");
+    const recovered = playerHp - oldHp;
+
+    animateCard("playerCard", "heal-glow");
+
+    showNumber("playerCard", recovered, "heal");
+
+    setTurnStatus("✨ 恢復術發動！");
+
+    log("💚 黃俊凱施展恢復術！恢復 " + recovered + " 點生命！");
 
     updateUI();
 
@@ -570,10 +817,12 @@ function playerHeal() {
 }
 
 // =================================
-// BOSS 回合
+// BOSS 回合：先預告，再發動攻擊
 // =================================
 
 function bossTurn() {
+
+    setTurnStatus("⚠ " + currentBoss.name + " 正在蓄力……");
 
     setTimeout(() => {
 
@@ -596,23 +845,39 @@ function bossTurn() {
             damage = skill.damage;
 
             message = "💥 " + currentBoss.name +
-                " 使用了【" + skill.name + "】！";
+                " 發動必殺技【" + skill.name + "】！";
 
         } else {
 
             damage = currentBoss.attack;
 
-            message = "👊 " + currentBoss.name +
-                " 發動普通攻擊！";
+            message = "👊 " + currentBoss.name + " 發動普通攻擊！";
 
         }
 
         if (defending) {
+
             damage = Math.floor(damage / 2);
+
             message += " 黃俊凱成功防禦，傷害減半！";
+
         }
 
         playerHp = Math.max(0, playerHp - damage);
+
+        animateCard("bossCard", "attack-motion");
+
+        animateCard("playerCard", "hit");
+
+        showNumber("playerCard", damage);
+
+        document.getElementById("battle").classList.add("flash");
+
+        setTimeout(() => {
+            document.getElementById("battle").classList.remove("flash");
+        }, 250);
+
+        setTurnStatus("💥 " + currentBoss.name + " 的攻擊命中！");
 
         log(message + " 造成 " + damage + " 點傷害！");
 
@@ -621,10 +886,14 @@ function bossTurn() {
         updateUI();
 
         if (!checkResult()) {
+
             busy = false;
+
+            setTurnStatus("輪到黃俊凱行動！");
+
         }
 
-    }, 700);
+    }, 950);
 
 }
 
@@ -681,7 +950,7 @@ function backToMenu() {
 }
 
 // =================================
-// 初始化
+// 初始化遊戲
 // =================================
 
 renderBosses();
