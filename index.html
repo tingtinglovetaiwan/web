@@ -408,6 +408,22 @@ button:hover {
 }
 .upgrade-note { color: #a9bdd8; font-size: 13px; margin-bottom: 0; }
 
+
+/* 終極魔王獨立展示 */
+.ultimate-boss-section {
+    margin: 28px 0 34px; padding: 24px 18px;
+    border: 2px solid #ffbf4a; border-radius: 22px;
+    background: radial-gradient(ellipse at top, rgba(130,20,35,.42), rgba(8,10,25,.92) 70%);
+    box-shadow: 0 0 28px rgba(255,170,35,.22), inset 0 0 28px rgba(255,70,50,.12);
+}
+.ultimate-boss-section h2 { color:#ffd166; text-shadow:0 0 14px #ff6b35; letter-spacing:2px; }
+.ultimate-boss-list { display:flex; justify-content:center; }
+.boss-card.ultimate-boss-card { width:min(100%, 430px); border:3px solid #ffbd45;
+    background:linear-gradient(145deg,rgba(80,10,25,.95),rgba(18,10,35,.98));
+    box-shadow:0 0 22px rgba(255,120,35,.28); padding:22px; }
+.boss-card.ultimate-boss-card img { height:260px; border:2px solid #ffd166; }
+.boss-card.ultimate-boss-card h3 { font-size:27px; color:#ffe08a; text-shadow:0 0 10px #ff5a36; }
+
 </style>
 </head>
 
@@ -416,6 +432,11 @@ button:hover {
 <header>
     <h1>⚔️ 海洋大學公關部：淫洞窟之戰 ⚔️</h1>
     <p class="subtitle">主角：黃俊凱 ｜ 挑戰公關部的一群低能兒</p>
+
+    <!-- 網站背景音樂：管理者在此設定 MP3 直連網址，玩家不會看到設定介面 -->
+    <audio id="bgMusic" autoplay loop preload="auto">
+        <source src="https://www.image2url.com/r2/default/audio/1796380719983-27f201f7-7906-4771-8d02-b1e2934b00bb.mp3" type="audio/mpeg">
+    </audio>
 </header>
 
 <div class="container">
@@ -424,6 +445,11 @@ button:hover {
     <h2>🏰 選擇你要挑戰的 Boss</h2>
     <p>洞窟有七位守護者，其中兩位是血量與攻擊力超高的超級 Boss！</p>
     <div class="boss-list" id="bossList"></div>
+    <section class="ultimate-boss-section">
+        <h2>☠️ 終極魔王・最終試煉 ☠️</h2>
+        <p>擊敗所有守護者後，直面洞窟深處的終極存在。</p>
+        <div class="ultimate-boss-list" id="ultimateBossList"></div>
+    </section>
 
     <section class="upgrade-panel">
         <h2>⚡ 黃俊凱・強化中心</h2>
@@ -671,17 +697,17 @@ const bosses = [
     name: "方柏恩",
     // 將下方 image 的網址替換成方柏恩的照片連結
     image: "https://cdn.phototourl.com/anon/2026-12-04-6a13114a-20ae-41e2-9596-a74413528513.jpg",
-    hp: 67676767,
-    attack: 67677,
+    hp: 250000,
+    attack: 8500,
     superBoss: true,
     ultimateBoss: true,
     reflectRate: 0.30,       // 反彈玩家造成傷害的 30%
     lifestealRate: 0.35,     // 回復本次實際造成傷害的 35%
     doubleAttack: true,      // 每個 Boss 回合連續攻擊兩次
     skills: [
-        { name: "鏡界反噬", damage: 12000 },
-        { name: "血宴吞噬", damage: 15000 },
-        { name: "雙重裁決", damage: 10000 }
+        { name: "鏡界反噬（反傷）", damage: 12000 },
+        { name: "血宴吞噬（吸血）", damage: 15000 },
+        { name: "雙重裁決（連擊）", damage: 10000 }
     ]
 }
 
@@ -812,13 +838,14 @@ function buyUpgrade(type, amount = 1) {
 function renderBosses() {
 
     const list = document.getElementById("bossList");
-
+    const ultimateList = document.getElementById("ultimateBossList");
     list.innerHTML = "";
+    ultimateList.innerHTML = "";
 
     bosses.forEach((boss, index) => {
 
         const card = document.createElement("div");
-        card.className = "boss-card";
+        card.className = "boss-card" + (boss.ultimateBoss ? " ultimate-boss-card" : "");
 
         const img = document.createElement("img");
         img.src = boss.image;
@@ -844,7 +871,7 @@ function renderBosses() {
 
         card.onclick = () => startBattle(index);
 
-        list.appendChild(card);
+        (boss.ultimateBoss ? ultimateList : list).appendChild(card);
 
     });
 
@@ -1185,8 +1212,22 @@ function backToMenu() {
 }
 
 // =================================
+// =================================
 // 初始化遊戲
 // =================================
+
+// 載入網站時自動嘗試播放並循環；若瀏覽器禁止自動播放，首次點擊頁面後再啟動
+const siteMusic = document.getElementById("bgMusic");
+siteMusic.volume = 0.45;
+siteMusic.loop = true;
+function tryStartSiteMusic() {
+    siteMusic.play().catch(() => {});
+}
+window.addEventListener("DOMContentLoaded", tryStartSiteMusic);
+document.addEventListener("pointerdown", function startOnFirstInteraction() {
+    tryStartSiteMusic();
+    if (!siteMusic.paused) document.removeEventListener("pointerdown", startOnFirstInteraction);
+}, { once: true });
 
 renderBosses();
 updateUpgradeUI();
