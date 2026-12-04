@@ -1986,5 +1986,407 @@ renderBosses();
 updateUpgradeUI();
 
 </script>
+    
+<style>
+
+/* 被動技能發動特效 */
+
+.passive-flash {
+    animation: passiveFlash .8s ease;
+}
+
+@keyframes passiveFlash {
+    0%, 100% {
+        box-shadow: none;
+    }
+
+    50% {
+        box-shadow: 0 0 50px #c084fc;
+        border-color: #e9baff;
+        filter: brightness(1.5);
+    }
+}
+
+.passive-banner {
+    color: #ffd166;
+    font-size: 24px;
+    font-weight: bold;
+    text-shadow: 0 0 15px #a855f7;
+    animation: passiveAppear .8s ease;
+}
+
+@keyframes passiveAppear {
+    0% {
+        opacity: 0;
+        transform: scale(.5);
+    }
+
+    50% {
+        opacity: 1;
+        transform: scale(1.15);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+</style>
+
+<script>
+
+// =================================
+// 中性遊戲文字
+// =================================
+
+document.querySelector("header h1").textContent =
+    "⚔️ 海洋大學：洞窟之戰 ⚔️";
+
+document.querySelector(".subtitle").textContent =
+    "選擇冒險者，挑戰洞窟守護者！";
+
+document.querySelector(".ultimate-boss-section h2").textContent =
+    "☠️ 終極魔王 ☠️";
+
+document.querySelector(".upgrade-panel h2").textContent =
+    "⚡ 冒險者強化中心";
+
+document.querySelector(".upgrade-panel p").textContent =
+    "擊敗 Boss 獲得能量，永久提升冒險者能力！";
+
+const neutralSkills = [
+    ["能量吸收", "幻影翻轉"],
+    ["暗影幻術", "黑暗裁決"],
+    ["守護之卡", "狂暴重擊"],
+    ["香草幻境", "幻獸召喚"],
+    ["星光彈", "冰霜風暴"],
+    ["帝國競技之力"],
+    ["雷霆審判"],
+    ["鏡界反噬", "能量吸收", "雙重裁決"]
+];
+
+bosses.forEach((boss, index) => {
+    boss.skills.forEach((skill, i) => {
+        skill.name = neutralSkills[index][i];
+    });
+});
+
+// =================================
+// 冒險者被動技能設定
+// =================================
+
+adventurers[0].skill = "戰神暴擊";
+
+adventurers[0].description =
+    "普通攻擊時，有 10% 機率造成雙倍傷害。";
+
+adventurers[0].passiveChance = 0.10;
+
+adventurers[1].skill = "虛空侵蝕";
+
+adventurers[1].description =
+    "普通攻擊時，有 10% 機率額外扣除 Boss 當前血量的 20%。";
+
+adventurers[1].passiveChance = 0.10;
+
+// =================================
+// 移除主動技能與冷卻系統
+// =================================
+
+specialButton.remove();
+
+specialCooldown = 0;
+
+shieldTurns = 0;
+
+useHeroSkill = function() {
+    return;
+};
+
+// =================================
+// 更新冒險者選擇畫面
+// =================================
+
+renderHeroes = function() {
+
+    const list = document.getElementById("heroList");
+
+    list.innerHTML = "";
+
+    adventurers.forEach((hero, index) => {
+
+        const card = document.createElement("div");
+
+        card.className = "adventurer-card" +
+            (selectedHero === index ? " selected" : "");
+
+        card.innerHTML = `
+
+            <img src="${hero.image}"
+                onerror="this.onerror=null;this.src='https://placehold.co/400x400/183153/ffffff?text=Hero'">
+
+            <h3>${hero.name}</h3>
+
+            <p style="color:#c084fc;font-weight:bold">
+                ${index === 0 ? "🔥" : "🌌"}
+                被動技能：${hero.skill}
+            </p>
+
+            <p>${hero.description}</p>
+
+            <p style="color:#ffd166">
+                觸發機率：10%
+            </p>
+
+            <p style="color:#b9d8ff">
+                自動觸發｜無冷卻時間
+            </p>
+
+            <p style="color:#42d392">
+                ${selectedHero === index
+                    ? "✓ 目前使用"
+                    : "點擊選擇"}
+            </p>
+
+        `;
+
+        card.onclick = () => {
+
+            selectedHero = index;
+
+            progress.selectedHero = index;
+
+            saveProgress();
+
+            renderHeroes();
+
+        };
+
+        list.appendChild(card);
+
+    });
+
+};
+
+// =================================
+// 被動技能發動提示
+// =================================
+
+function showPassiveEffect(skillName) {
+
+    const card = document.getElementById("playerCard");
+
+    card.classList.remove("passive-flash");
+
+    void card.offsetWidth;
+
+    card.classList.add("passive-flash");
+
+    const banner = document.createElement("div");
+
+    banner.className = "passive-banner";
+
+    banner.textContent = "✨ " + skillName + " 發動！";
+
+    card.appendChild(banner);
+
+    setTimeout(() => {
+
+        card.classList.remove("passive-flash");
+
+        banner.remove();
+
+    }, 1000);
+
+}
+
+// =================================
+// 更新戰鬥介面
+// =================================
+
+updateUI = function() {
+
+    originalUpdateUI();
+
+    const hero = getHero();
+
+    specialInfo.innerHTML = `
+
+        <strong style="color:#c084fc">
+            ✨ 被動技能：${hero.skill}
+        </strong>
+
+        <p>${hero.description}</p>
+
+        <span style="color:#ffd166">
+            觸發機率：10%｜無冷卻
+        </span>
+
+    `;
+
+    document.querySelectorAll(".actions button")
+        .forEach(button => {
+
+            button.disabled = busy || gameOver;
+
+        });
+
+};
+
+// =================================
+// 普通攻擊與被動技能判定
+// =================================
+
+playerAttack = function() {
+
+    if (gameOver || busy || !currentBoss) return;
+
+    busy = true;
+
+    const hero = getHero();
+
+    // 原本的普通攻擊傷害
+
+    const baseDamage =
+        Math.floor(Math.random() * 31) +
+        40 + getAttackBonus();
+
+    let damage = baseDamage;
+
+    let extraDamage = 0;
+
+    // 記錄攻擊前的 Boss 血量
+
+    const hpBeforeAttack = bossHp;
+
+    // 每次普通攻擊獨立判定 10% 機率
+
+    const passiveTriggered =
+        Math.random() < hero.passiveChance;
+
+    if (passiveTriggered) {
+
+        // 黃俊凱：戰神暴擊
+
+        if (selectedHero === 0) {
+
+            damage = baseDamage * 2;
+
+            showPassiveEffect("戰神暴擊");
+
+            log(
+                "🔥 被動技能【戰神暴擊】發動！" +
+                "普通攻擊傷害提升至 200%！"
+            );
+
+        }
+
+        // 王璿安：虛空侵蝕
+
+        if (selectedHero === 1) {
+
+            extraDamage = Math.floor(
+                hpBeforeAttack * 0.20
+            );
+
+            damage = baseDamage + extraDamage;
+
+            showPassiveEffect("虛空侵蝕");
+
+            log(
+                "🌌 被動技能【虛空侵蝕】發動！" +
+                "額外扣除 Boss 當前血量 20%！" +
+                "額外傷害：" + extraDamage
+            );
+
+        }
+
+    }
+
+    // 計算實際傷害
+
+    const actualDamage = Math.min(bossHp, damage);
+
+    bossHp = Math.max(0, bossHp - damage);
+
+    // 戰鬥動畫
+
+    animateCard("playerCard", "attack-motion");
+
+    animateCard("bossCard", "hit");
+
+    showNumber("bossCard", actualDamage);
+
+    document.getElementById("battle")
+        .classList.add("flash");
+
+    setTimeout(() => {
+
+        document.getElementById("battle")
+            .classList.remove("flash");
+
+    }, 250);
+
+    setTurnStatus(
+        "⚔️ " + hero.name + " 發動攻擊！"
+    );
+
+    log(
+        "⚔️ " + hero.name +
+        " 造成 " + actualDamage + " 點傷害！"
+    );
+
+    // =================================
+    // 保留終極 Boss 的反傷能力
+    // =================================
+
+    if (currentBoss.reflectRate && bossHp > 0) {
+
+        const reflected = Math.min(
+
+            playerHp,
+
+            Math.max(
+                1,
+                Math.floor(
+                    actualDamage * currentBoss.reflectRate
+                )
+            )
+
+        );
+
+        playerHp -= reflected;
+
+        animateCard("playerCard", "hit");
+
+        showNumber("playerCard", reflected);
+
+        log(
+            "🪞 " + currentBoss.name +
+            " 發動反傷！反彈 " +
+            reflected + " 點傷害！"
+        );
+
+    }
+
+    updateUI();
+
+    if (checkResult()) return;
+
+    bossTurn();
+
+};
+
+// =================================
+// 初始化被動技能版本
+// =================================
+
+renderHeroes();
+
+renderBosses();
+
+updateUpgradeUI();
+
+</script>
 </body>
 </html>
