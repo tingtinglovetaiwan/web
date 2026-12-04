@@ -392,10 +392,14 @@ button:hover {
 }
 .upgrade-card h3 { color: #ffe08a; margin-top: 4px; }
 .upgrade-card p { color: #d6e4f7; }
+.upgrade-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .upgrade-card button {
     background: #d69b35;
     color: #17243a;
     width: 100%;
+    margin: 2px 0;
+    padding: 10px 8px;
+    font-size: 14px;
 }
 .upgrade-card button:disabled {
     opacity: .4;
@@ -431,25 +435,45 @@ button:hover {
                 <h3>⚔️ 攻擊力強化</h3>
                 <p>普通攻擊傷害 +67</p>
                 <p id="attackLevel">目前等級：0</p>
-                <button onclick="buyUpgrade('attack')">花費 1 點升級</button>
+                <div class="upgrade-actions">
+                    <button onclick="buyUpgrade('attack', 1)">升 1 級</button>
+                    <button onclick="buyUpgrade('attack', 10)">升 10 級</button>
+                    <button onclick="buyUpgrade('attack', 'max')">全部投入</button>
+                    <button onclick="buyUpgrade('attack', 'custom')">自訂級數</button>
+                </div>
             </div>
             <div class="upgrade-card">
                 <h3>❤️ 生命力強化</h3>
                 <p>最大生命值 +670</p>
                 <p id="hpLevel">目前等級：0</p>
-                <button onclick="buyUpgrade('hp')">花費 1 點升級</button>
+                <div class="upgrade-actions">
+                    <button onclick="buyUpgrade('hp', 1)">升 1 級</button>
+                    <button onclick="buyUpgrade('hp', 10)">升 10 級</button>
+                    <button onclick="buyUpgrade('hp', 'max')">全部投入</button>
+                    <button onclick="buyUpgrade('hp', 'custom')">自訂級數</button>
+                </div>
             </div>
             <div class="upgrade-card">
                 <h3>🛡️ 防禦力強化</h3>
                 <p>受到傷害額外減少 10%</p>
                 <p id="defenseLevel">目前等級：0</p>
-                <button onclick="buyUpgrade('defense')">花費 1 點升級</button>
+                <div class="upgrade-actions">
+                    <button onclick="buyUpgrade('defense', 1)">升 1 級</button>
+                    <button onclick="buyUpgrade('defense', 10)">升 10 級</button>
+                    <button onclick="buyUpgrade('defense', 'max')">全部投入</button>
+                    <button onclick="buyUpgrade('defense', 'custom')">自訂級數</button>
+                </div>
             </div>
             <div class="upgrade-card">
                 <h3>💚 恢復能力強化</h3>
                 <p>每次恢復生命 +30</p>
                 <p id="healLevel">目前等級：0</p>
-                <button onclick="buyUpgrade('heal')">花費 1 點升級</button>
+                <div class="upgrade-actions">
+                    <button onclick="buyUpgrade('heal', 1)">升 1 級</button>
+                    <button onclick="buyUpgrade('heal', 10)">升 10 級</button>
+                    <button onclick="buyUpgrade('heal', 'max')">全部投入</button>
+                    <button onclick="buyUpgrade('heal', 'custom')">自訂級數</button>
+                </div>
             </div>
         </div>
         <p class="upgrade-note">強化等級無上限！每次擊敗 Boss 都會隨機獲得 1～5 點強化點數。</p>
@@ -710,7 +734,6 @@ function updateUpgradeUI() {
     if (!points) return;
 
     points.textContent = progress.points;
-
     document.getElementById("attackLevel").textContent =
         "目前等級：" + progress.attackLevel + "（無上限）";
     document.getElementById("hpLevel").textContent =
@@ -726,39 +749,40 @@ function updateUpgradeUI() {
         "｜防禦減傷 " + Math.round(getDefenseReduction() * 100) + "%" +
         "｜恢復量 " + getHealAmount();
 
-    ["attack", "hp", "defense", "heal"].forEach(type => {
-        const button = document.querySelector(
-            '.upgrade-card button[onclick="buyUpgrade(\'' + type + '\')"]'
-        );
-        if (button) {
-            button.disabled = progress.points < 1;
-            button.textContent = "花費 1 點升級（無上限）";
-        }
+    document.querySelectorAll(".upgrade-card button").forEach(button => {
+        button.disabled = progress.points < 1;
     });
 }
 
-function buyUpgrade(type) {
+// amount 可為數字、'max'（全部投入）或 'custom'（自訂級數）
+function buyUpgrade(type, amount = 1) {
     if (!["attack", "hp", "defense", "heal"].includes(type)) return;
     if (progress.points < 1) return;
 
-    progress.points -= 1;
-    progress[type + "Level"] += 1;
+    let levels;
+    if (amount === "max") {
+        levels = progress.points;
+    } else if (amount === "custom") {
+        const answer = prompt("目前有 " + progress.points + " 點。要升幾級？");
+        if (answer === null) return;
+        levels = Math.floor(Number(answer));
+        if (!Number.isFinite(levels) || levels < 1) {
+            alert("請輸入大於 0 的整數級數。");
+            return;
+        }
+    } else {
+        levels = Math.floor(Number(amount));
+    }
+
+    if (!Number.isFinite(levels) || levels < 1) return;
+    levels = Math.min(levels, progress.points);
+
+    progress.points -= levels;
+    progress[type + "Level"] += levels;
     saveProgress();
 
-    logUpgrade(type);
-    if (currentBoss === null) {
-        // 回到選單時直接更新強化中心
-    }
-}
-
-function logUpgrade(type) {
-    const names = {
-        attack: "攻擊力",
-        hp: "生命力",
-        defense: "防禦力",
-        heal: "恢復能力"
-    };
-    alert("強化成功！黃俊凱的「" + names[type] + "」提升了！");
+    const names = { attack: "攻擊力", hp: "生命力", defense: "防禦力", heal: "恢復能力" };
+    alert("強化成功！「" + names[type] + "」提升 " + levels + " 級，消耗 " + levels + " 點！");
 }
 
 // =================================
