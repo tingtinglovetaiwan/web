@@ -410,15 +410,15 @@ button:hover {
 <body>
 
 <header>
-    <h1>⚔️ 海洋大學公關部：洞窟之戰 ⚔️</h1>
-    <p class="subtitle">主角：黃俊凱 ｜ 挑戰公關部五大守護者</p>
+    <h1>⚔️ 海洋大學公關部：淫洞窟之戰 ⚔️</h1>
+    <p class="subtitle">主角：黃俊凱 ｜ 挑戰公關部的一群低能兒</p>
 </header>
 
 <div class="container">
 
 <section id="selection">
     <h2>🏰 選擇你要挑戰的 Boss</h2>
-    <p>傳說海洋大學公關部洞窟裡住著五位強大的守護者。</p>
+    <p>洞窟有七位守護者，其中兩位是血量與攻擊力超高的超級 Boss！</p>
     <div class="boss-list" id="bossList"></div>
 
     <section class="upgrade-panel">
@@ -452,7 +452,7 @@ button:hover {
                 <button onclick="buyUpgrade('heal')">花費 1 點升級</button>
             </div>
         </div>
-        <p class="upgrade-note">每項能力都有等級上限；首次擊敗每位 Boss 才會獲得 2 點。</p>
+        <p class="upgrade-note">強化等級無上限！每次擊敗 Boss 都會隨機獲得 1～5 點強化點數。</p>
     </section>
 </section>
 
@@ -625,6 +625,24 @@ const bosses = [
     ]
 }
 
+,
+{
+    name: "董幸承",
+    image: "https://cdn.phototourl.com/anon/2026-12-04-5047dbcd-317f-4c0e-a7f7-7ae396e66647.jpg",
+    hp: 67676,
+    attack: 350,
+    superBoss: true,
+    skills: [{ name: "帝國競技副隊長喜歡吃草莓", damage: 6767 }]
+},
+{
+    name: "陳宇鑫",
+    image: "https://cdn.phototourl.com/anon/2026-12-04-141095a1-abec-4c8b-87a3-ea3a1aa8df19.jpg",
+    hp: 7500,
+    attack: 500,
+    superBoss: true,
+    skills: [{ name: "香山高中賈斯汀的同學", damage: 1200 }]
+}
+
 ];
 
 // =================================
@@ -683,7 +701,8 @@ function getHealAmount() {
 }
 
 function getDefenseReduction() {
-    return Math.min(0.5 + progress.defenseLevel * 0.1, 0.8);
+    // 防禦等級無上限，減傷率逐步逼近 90%
+    return 0.5 + 0.4 * (progress.defenseLevel / (progress.defenseLevel + 10));
 }
 
 function updateUpgradeUI() {
@@ -693,13 +712,13 @@ function updateUpgradeUI() {
     points.textContent = progress.points;
 
     document.getElementById("attackLevel").textContent =
-        "目前等級：" + progress.attackLevel + " / 5";
+        "目前等級：" + progress.attackLevel + "（無上限）";
     document.getElementById("hpLevel").textContent =
-        "目前等級：" + progress.hpLevel + " / 5";
+        "目前等級：" + progress.hpLevel + "（無上限）";
     document.getElementById("defenseLevel").textContent =
-        "目前等級：" + progress.defenseLevel + " / 3";
+        "目前等級：" + progress.defenseLevel + "（無上限）";
     document.getElementById("healLevel").textContent =
-        "目前等級：" + progress.healLevel + " / 5";
+        "目前等級：" + progress.healLevel + "（無上限）";
 
     document.getElementById("upgradeStats").textContent =
         "目前能力：最大 HP " + getMaxPlayerHp() +
@@ -707,26 +726,20 @@ function updateUpgradeUI() {
         "｜防禦減傷 " + Math.round(getDefenseReduction() * 100) + "%" +
         "｜恢復量 " + getHealAmount();
 
-    const limits = { attack: 5, hp: 5, defense: 3, heal: 5 };
     ["attack", "hp", "defense", "heal"].forEach(type => {
         const button = document.querySelector(
             '.upgrade-card button[onclick="buyUpgrade(\'' + type + '\')"]'
         );
         if (button) {
-            button.disabled = progress.points < 1 ||
-                progress[type + "Level"] >= limits[type];
-            button.textContent = progress[type + "Level"] >= limits[type]
-                ? "已達最高等級"
-                : "花費 1 點升級";
+            button.disabled = progress.points < 1;
+            button.textContent = "花費 1 點升級（無上限）";
         }
     });
 }
 
 function buyUpgrade(type) {
-    const limits = { attack: 5, hp: 5, defense: 3, heal: 5 };
-
-    if (!Object.prototype.hasOwnProperty.call(limits, type)) return;
-    if (progress.points < 1 || progress[type + "Level"] >= limits[type]) return;
+    if (!["attack", "hp", "defense", "heal"].includes(type)) return;
+    if (progress.points < 1) return;
 
     progress.points -= 1;
     progress[type + "Level"] += 1;
@@ -778,7 +791,8 @@ function renderBosses() {
         hp.textContent = "HP：" + boss.hp;
                 const skill = document.createElement("p");
         skill.textContent =
-            "技能：" + boss.skills[0].name + "、" + boss.skills[1].name;
+            "技能：" + boss.skills.map(s => s.name).join("、") +
+            (boss.superBoss ? "（超級 Boss）" : "");
 
         card.append(img, title, hp, skill);
 
@@ -823,8 +837,8 @@ function startBattle(index) {
     };
 
     document.getElementById("bossSkills").innerHTML =
-        "技能一：" + currentBoss.skills[0].name +
-        "<br>技能二：" + currentBoss.skills[1].name;
+        (currentBoss.superBoss ? "👑 超級 Boss 專屬技能：" : "技能：") +
+        currentBoss.skills.map(skill => skill.name).join("、");
 
     document.getElementById("result").textContent = "";
 
@@ -992,7 +1006,7 @@ function playerHeal() {
 
     const oldHp = playerHp;
 
-    playerHp = Math.min(500, playerHp + recovery);
+    playerHp = Math.min(getMaxPlayerHp(), playerHp + recovery);
 
     const recovered = playerHp - oldHp;
 
@@ -1032,7 +1046,7 @@ function bossTurn() {
 
         if (useSkill) {
 
-            const skillIndex = Math.floor(Math.random() * 2);
+            const skillIndex = Math.floor(Math.random() * currentBoss.skills.length);
 
             const skill = currentBoss.skills[skillIndex];
 
@@ -1107,16 +1121,15 @@ function checkResult() {
 
         log("🎉 洞窟守護者已被擊敗！");
 
+        const reward = Math.floor(Math.random() * 5) + 1; // 每次勝利隨機 1～5 點
+        progress.points += reward;
         const bossIndex = bosses.indexOf(currentBoss);
         if (!progress.defeatedBosses.includes(bossIndex)) {
             progress.defeatedBosses.push(bossIndex);
-            progress.points += 2;
-            saveProgress();
-            log("🎁 首次擊敗獎勵：獲得 2 點強化點數！可以回選單強化能力！");
-            document.getElementById("result").textContent += "\n🎁 獲得 2 點強化點數！";
-        } else {
-            log("這位 Boss 已經被擊敗過，本次不會重複獲得強化點數。");
         }
+        saveProgress();
+        log("🎁 擊敗獎勵：隨機獲得 " + reward + " 點強化點數！");
+        document.getElementById("result").textContent += "\n🎁 隨機獲得 " + reward + " 點強化點數！";
 
         return true;
 
