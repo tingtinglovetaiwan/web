@@ -430,8 +430,8 @@ button:hover {
 <body>
 
 <header>
-    <h1>⚔️ 海洋大學公關部：淫洞窟之戰 ⚔️</h1>
-    <p class="subtitle">主角：黃俊凱 ｜ 挑戰公關部的一群低能兒</p>
+    <h1>⚔️ 洞窟之戰 2.0：無限進化</h1>
+    <p class="subtitle">選擇冒險者，探索幻想洞窟</p>
 
     <!-- 網站背景音樂：管理者在此設定 MP3 直連網址，玩家不會看到設定介面 -->
     <audio id="bgMusic" autoplay loop preload="auto">
@@ -446,14 +446,14 @@ button:hover {
     <p>洞窟有8位守護者，其中兩位是血量與攻擊力超高的超級 Boss！</p>
     <div class="boss-list" id="bossList"></div>
     <section class="ultimate-boss-section">
-        <h2>☠️ 終極魔王・方博恩住在二宿329 ☠️</h2>
-        <p>擊敗所有守護者後，直面洞窟深處的終極存在。</p>
+        <h2>終極魔王</h2>
+        <p>直面洞窟深處的終極存在。</p>
         <div class="ultimate-boss-list" id="ultimateBossList"></div>
     </section>
 
     <section class="upgrade-panel">
-        <h2>⚡ 黃俊凱・強化中心</h2>
-        <p>擊敗 Boss 獲得強化點數，永久提升俊凱的性功能！</p>
+        <h2>⚡ 冒險者強化中心</h2>
+        <p>擊敗 Boss 獲得強化點數，永久提升冒險者能力！</p>
         <div class="points-display">可用強化點數：<strong id="upgradePoints">0</strong></div>
         <div class="upgrade-stats" id="upgradeStats"></div>
         <div class="upgrade-grid">
@@ -481,7 +481,7 @@ button:hover {
             </div>
             <div class="upgrade-card">
                 <h3>🛡️ 防禦力強化</h3>
-                <p>受到傷害額外減少 10%</p>
+                <p>防禦減傷逐步逼近 90%</p>
                 <p id="defenseLevel">目前等級：0</p>
                 <div class="upgrade-actions">
                     <button onclick="buyUpgrade('defense', 1)">升 1 級</button>
@@ -502,7 +502,7 @@ button:hover {
                 </div>
             </div>
         </div>
-        <p class="upgrade-note">強化等級無上限！每次擊敗 Boss 都會隨機獲得 1～5 點強化點數。</p>
+        <p class="upgrade-note">強化等級無上限！每次擊敗 Boss 都會隨機獲得 1～50 點強化點數。</p>
     </section>
 </section>
 
@@ -511,7 +511,7 @@ button:hover {
     <h2 id="battleTitle">戰鬥開始！</h2>
 
     <div class="arena-banner">
-        ⚔ 海洋大學公關部洞窟・決戰競技場 ⚔
+        ⚔ 幻想洞窟・決戰競技場 ⚔
     </div>
 
     <div id="turnStatus">等待挑戰者進場……</div>
@@ -597,7 +597,7 @@ const bosses = [
     attack: 45,
     skills: [
         {
-            name: "榨乾之力",
+            name: "能量吸收",
             damage: 65
         },
         {
@@ -614,11 +614,11 @@ const bosses = [
     attack: 40,
     skills: [
         {
-            name: "造你黃謠",
+            name: "暗影幻術",
             damage: 70
         },
         {
-            name: "部長愛嫖娼",
+            name: "黑暗裁決",
             damage: 95
         }
     ]
@@ -635,7 +635,7 @@ const bosses = [
             damage: 75
         },
         {
-            name: "喝酒後家暴",
+            name: "狂暴重擊",
             damage: 500
         }
     ]
@@ -666,11 +666,11 @@ const bosses = [
     attack: 35,
     skills: [
         {
-            name: "站起來檢貢丸",
+            name: "星光彈",
             damage: 75
         },
         {
-            name: "喜歡被罵母狗跟婊子",
+            name: "冰霜風暴",
             damage: 110
         }
     ]
@@ -683,7 +683,7 @@ const bosses = [
     hp: 67676,
     attack: 350,
     superBoss: true,
-    skills: [{ name: "帝國競技副隊長喜歡吃草莓", damage: 6767 }]
+    skills: [{ name: "帝國競技之力", damage: 6767 }]
 },
 {
     name: "陳宇鑫",
@@ -691,11 +691,11 @@ const bosses = [
     hp: 7500,
     attack: 500,
     superBoss: true,
-    skills: [{ name: "香山高中賈斯汀的同學", damage: 1200 }]
+    skills: [{ name: "雷霆審判", damage: 1200 }]
 },
 {
     name: "方柏恩",
-    // 將下方 image 的網址替換成方柏恩的照片連結
+    // 可填入幻想角色圖片網址
     image: "https://cdn.phototourl.com/anon/2026-12-04-6a13114a-20ae-41e2-9596-a74413528513.jpg",
     hp: 67676767,
     attack: 67676767,
@@ -706,7 +706,7 @@ const bosses = [
     doubleAttack: true,      // 每個 Boss 回合連續攻擊兩次
     skills: [
         { name: "鏡界反噬（反傷）", damage: 12000 },
-        { name: "血宴吞噬（吸血）", damage: 15000 },
+        { name: "能量吸收", damage: 15000 },
         { name: "雙重裁決（連擊）", damage: 10000 }
     ]
 }
@@ -1025,7 +1025,7 @@ function playerAttack() {
     setTurnStatus("⚔ 黃俊凱發動攻擊！");
     log("⚔️ 黃俊凱揮出強力一擊！造成 " + actualDamage + " 點傷害！");
 
-    // 方柏恩的反傷：玩家攻擊後立即承受一定比例反彈傷害
+    // 終極魔王的反傷：玩家攻擊後立即承受一定比例反彈傷害
     if (currentBoss.reflectRate && bossHp > 0) {
         const reflected = Math.max(1, Math.floor(actualDamage * currentBoss.reflectRate));
         playerHp = Math.max(0, playerHp - reflected);
@@ -1229,1164 +1229,68 @@ document.addEventListener("pointerdown", function startOnFirstInteraction() {
     if (!siteMusic.paused) document.removeEventListener("pointerdown", startOnFirstInteraction);
 }, { once: true });
 
-renderBosses();
-updateUpgradeUI();
-
 </script>
 
 <style>
-.adventurer-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 20px;
-    max-width: 650px;
-    margin: 20px auto 35px;
-}
-
-.adventurer-card {
-    padding: 20px;
-    border: 2px solid #526b91;
-    border-radius: 18px;
-    background: linear-gradient(145deg, #203b60, #302044);
-    cursor: pointer;
-    transition: .25s;
-}
-
-.adventurer-card:hover {
-    transform: translateY(-5px);
-}
-
-.adventurer-card.selected {
-    border-color: #42d392;
-    box-shadow: 0 0 25px #42d39255;
-}
-
-.adventurer-card img {
-    width: 100%;
-    height: 220px;
-    object-fit: cover;
-    border-radius: 12px;
-}
-
-.adventurer-card h3 {
-    color: #ffd166;
-}
-
-.special-button {
-    background: linear-gradient(135deg, #813be5, #c084fc);
-    color: white;
-}
-
-#playerSpecialInfo {
-    color: #c084fc;
-    line-height: 1.8;
-}
-
-.reward-text {
-    color: #ffd166;
-    font-weight: bold;
-}
+.rpg-panel{margin:24px 0;padding:18px;border:1px solid #647ca2;border-radius:16px;background:#14243c}.rpg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.rpg-item{padding:12px;border:1px solid #60789b;border-radius:12px;background:#ffffff09}.rpg-item button,.rpg-panel>button{background:#ffd166;color:#18243b;font-size:14px;padding:9px}.rpg-item button:disabled{opacity:.45}.chosen{outline:2px solid #42d392}.rpg-item img{width:100%;height:160px;object-fit:cover;border-radius:8px}.rpg-panel h2{color:#ffd166}.rpg-panel p{overflow-wrap:anywhere}.rage{border-color:#ff5964!important;box-shadow:0 0 30px #ff596477}.passive{color:#e6baff;font-weight:bold}.rpg-panel select{padding:8px;border-radius:8px;max-width:100%}
 </style>
-
 <script>
+const heroes=[{name:'黃俊凱',image:'https://cdn.phototourl.com/anon/2026-12-01-c1aa4447-5094-4dce-8052-c1351ed12747.jpg',skill:'戰神暴擊'},{name:'王璿安',image:'https://cdn.phototourl.com/anon/2026-12-04-75e45f08-6e02-40b0-b7f5-f7221f0d6e10.jpg',skill:'虛空侵蝕'}];
+const ranges=[[1,5],[3,8],[10,20],[2,6],[4,10],[30,40],[20,30],[40,50]];
+const tiers=['普通','稀有','史詩','傳說','神話'], colors=['#b5c2d0','#60a5fa','#c084fc','#ffd166','#ff7185'];
+const stages=['初始','覺醒','進化','超越'], costs=[0,50,200,800], chances=[.10,.15,.20,.25], crit=[2,2,3,4], erosion=[.20,.20,.25,.30];
+const defaults={selectedHero:0,evolution:[0,0],inventory:[],equipped:{},rebirth:0,tower:1,totalWins:0,totalEnergy:0,passives:0,claimed:[],title:'',nextItem:1};
+for(const [k,v] of Object.entries(defaults)) if(progress[k]===undefined) progress[k]=v;
 
-// =================================
-// 冒險者設定
-// =================================
-
-const adventurers = [
-    {
-        name: "黃俊凱",
-        image: "https://cdn.phototourl.com/anon/2026-12-01-c1aa4447-5094-4dce-8052-c1351ed12747.jpg",
-        skill: "勇者爆發",
-        description: "造成 Boss 最大 HP 的 8% 傷害，恢復自身 8% HP。",
-        cooldown: 3
-    },
-    {
-        name: "王璿安",
-
-        // 王璿安照片網址放在這裡
-        image: "https://cdn.phototourl.com/anon/2026-12-04-75e45f08-6e02-40b0-b7f5-f7221f0d6e10.jpg",
-
-        skill: "星辰護佑",
-        description: "接下來兩個 Boss 回合受到的傷害降低 75%。",
-        cooldown: 4
-    }
-];
-
-let selectedHero = adventurers[progress.selectedHero]
-    ? progress.selectedHero : 0;
-
-let specialCooldown = 0;
-let shieldTurns = 0;
-let battleToken = 0;
-
-function getHero() {
-    return adventurers[selectedHero];
+const previousBossNames = ["深海守衛", "暗影騎士", "岩石巨人", "疾風精靈", "冰霜法師", "帝國守護者", "雷霆領主", "混沌之王"];
+previousBossNames.forEach((name,i)=>{ if(progress.bossWins[name]!==undefined){const key=bosses[i].name;progress.bossWins[key]=(Number(progress.bossWins[key])||0)+(Number(progress.bossWins[name])||0);delete progress.bossWins[name];}});
+let battleToken=0, raging=false, towerBattle=false;
+const hero=()=>heroes[progress.selectedHero]||heroes[0];
+const stage=()=>progress.evolution[progress.selectedHero]||0;
+const rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const slots=['武器','護甲','飾品'];
+const equipped=()=>progress.inventory.filter(i=>Object.values(progress.equipped).includes(i.id));
+const bonus=k=>equipped().reduce((a,i)=>a+(i[k]||0),0);
+const multiplier=()=>1+progress.rebirth*.25;
+getMaxPlayerHp=()=>Math.floor((500+progress.hpLevel*670+bonus('hp'))*multiplier());
+getAttackBonus=()=>progress.attackLevel*67+bonus('atk');
+getHealAmount=()=>Math.floor((90+progress.healLevel*30)*multiplier());
+const chance=()=>Math.min(1,chances[stage()]+bonus('chance'));
+const achievements=[['first','初次勝利',()=>progress.totalWins>=1,5],['hunter','百戰勇者',()=>progress.totalWins>=100,100],['tower','高塔征服者',()=>progress.tower>10,50],['legend','傳說收藏家',()=>progress.inventory.some(i=>i.tier>=3),30],['reborn','輪迴旅人',()=>progress.rebirth>=1,50],['ultimate','混沌征服者',()=>progress.defeatedBosses.includes(7),100],['passive','命運之手',()=>progress.passives>=50,30]];
+const el=id=>document.getElementById(id);
+const panel=document.createElement('div');panel.innerHTML=`<section class="rpg-panel"><h2>冒險者選擇與進化</h2><div id="heroGrid" class="rpg-grid"></div></section><section class="rpg-panel"><h2>無限爬塔</h2><p id="towerInfo"></p><button onclick="startTower()">挑戰下一層</button></section><section class="rpg-panel"><h2>裝備背包</h2><p id="gearInfo"></p><div id="bag" class="rpg-grid"></div></section><section class="rpg-panel"><h2>轉生</h2><p id="rebirthInfo"></p><button onclick="rebirth()">進行轉生</button></section><section class="rpg-panel"><h2>成就與稱號</h2><p id="titleInfo"></p><div id="achievements" class="rpg-grid"></div></section>`;el('selection').prepend(panel);
+const placeholder='https://placehold.co/400x400/183153/ffffff?text=Fantasy';
+function renderRPG(){
+ el('heroGrid').innerHTML=heroes.map((h,i)=>{const e=progress.evolution[i]||0;return `<div class="rpg-item ${i===progress.selectedHero?'chosen':''}"><img src="${h.image}" onerror="this.onerror=null;this.src='${placeholder}'"><h3>${h.name}・${stages[e]}</h3><p>${h.skill}：${Math.round(chances[e]*100)}% 機率，${i===0?crit[e]+'倍普通傷害':'額外扣除當前 HP '+Math.round(erosion[e]*100)+'%'}</p><button onclick="chooseHero(${i})">選擇</button><button onclick="evolve(${i})" ${e===3?'disabled':''}>${e===3?'已超越':'進化 '+costs[e+1]+' 能量'}</button></div>`}).join('');
+ el('towerInfo').textContent='目前第 '+progress.tower+' 層｜每 10 層特殊魔王，每 50 層保證史詩以上裝備';
+ el('gearInfo').textContent='已穿戴加成：攻擊 +'+bonus('atk')+'｜HP +'+bonus('hp')+'｜被動機率 +'+Math.round(bonus('chance')*100)+' 個百分點';
+ el('bag').innerHTML=progress.inventory.map(i=>`<div class="rpg-item" style="border-color:${colors[i.tier]}"><strong style="color:${colors[i.tier]}">${tiers[i.tier]}・${i.slot}</strong><p>攻擊 +${i.atk}｜HP +${i.hp}｜被動 +${Math.round(i.chance*100)}%</p><button onclick="equip(${i.id})">${progress.equipped[i.slot]===i.id?'卸下':'穿戴'}</button><button onclick="salvage(${i.id})">分解 +${i.tier+1}</button></div>`).join('')||'尚未獲得裝備';
+ el('rebirthInfo').textContent='轉生 '+progress.rebirth+' 次｜永久倍率 ×'+multiplier().toFixed(2)+'｜需要強化總等級 '+(100*(progress.rebirth+1))+'，重置四項強化等級與剩餘能量，保留裝備、進化、爬塔與成就。';
+ el('titleInfo').textContent='目前稱號：'+(progress.title||'無');
+ el('achievements').innerHTML=achievements.map(([id,name,test,reward])=>`<div class="rpg-item"><strong>${name}</strong><p>${progress.claimed.includes(id)?'已領取':test()?'可領取 '+reward+' 能量':'尚未解鎖'}</p><button onclick="claim('${id}')" ${progress.claimed.includes(id)||!test()?'disabled':''}>領取</button><button onclick="wearTitle('${id}')" ${progress.claimed.includes(id)?'':'disabled'}>穿戴稱號</button></div>`).join('');
 }
-
-// =================================
-// 冒險者選擇介面
-// =================================
-
-const heroSection = document.createElement("section");
-
-heroSection.innerHTML = `
-    <h2>🧙 選擇你的冒險者</h2>
-    <p>兩位冒險者擁有不同的專屬技能</p>
-    <div class="adventurer-list" id="heroList"></div>
-`;
-
-document.getElementById("selection").prepend(heroSection);
-
-function renderHeroes() {
-
-    const list = document.getElementById("heroList");
-
-    list.innerHTML = "";
-
-    adventurers.forEach((hero, index) => {
-
-        const card = document.createElement("div");
-
-        card.className = "adventurer-card" +
-            (selectedHero === index ? " selected" : "");
-
-        card.innerHTML = `
-            <img src="${hero.image}"
-                 onerror="this.onerror=null;this.src='https://placehold.co/400x400/183153/ffffff?text=Hero'">
-
-            <h3>${hero.name}</h3>
-
-            <p style="color:#c084fc">
-                ✨ ${hero.skill}
-            </p>
-
-            <p>${hero.description}</p>
-
-            <p>冷卻：${hero.cooldown} 回合</p>
-
-            <p style="color:#42d392">
-                ${selectedHero === index
-                    ? "✓ 目前使用"
-                    : "點擊選擇"}
-            </p>
-        `;
-
-        card.onclick = () => {
-
-            selectedHero = index;
-
-            progress.selectedHero = index;
-
-            saveProgress();
-
-            renderHeroes();
-
-        };
-
-        list.appendChild(card);
-
-    });
-
-}
-
-// =================================
-// 特殊技能按鈕
-// =================================
-
-const specialButton = document.createElement("button");
-
-specialButton.className = "special-button";
-
-specialButton.id = "specialButton";
-
-specialButton.onclick = useHeroSkill;
-
-document.querySelector(".actions").appendChild(specialButton);
-
-const specialInfo = document.createElement("p");
-
-specialInfo.id = "playerSpecialInfo";
-
-document.getElementById("playerCard").appendChild(specialInfo);
-
-// =================================
-// 能量獎勵設定
-// =================================
-
-const rewardRanges = [
-    [1, 5],
-    [3, 8],
-    [10, 20],
-    [2, 6],
-    [4, 10],
-    [30, 40],
-    [20, 30],
-    [40, 50]
-];
-
-bosses.forEach((boss, index) => {
-
-    boss.rewardMin = rewardRanges[index][0];
-
-    boss.rewardMax = rewardRanges[index][1];
-
-});
-
-function getEnergyReward(boss) {
-
-    return Math.floor(
-        Math.random() *
-        (boss.rewardMax - boss.rewardMin + 1)
-    ) + boss.rewardMin;
-
-}
-
-document.querySelector(".upgrade-note").textContent =
-    "強化等級無上限！每次擊敗 Boss 隨機獲得 1～50 點能量，Boss 越強獎勵越高！";
-
-// =================================
-// 顯示 Boss 能量獎勵
-// =================================
-
-const originalRenderBosses = renderBosses;
-
-renderBosses = function() {
-
-    originalRenderBosses();
-
-    const cards = [
-        ...document.querySelectorAll("#bossList .boss-card"),
-        ...document.querySelectorAll("#ultimateBossList .boss-card")
-    ];
-
-    cards.forEach((card, index) => {
-
-        const boss = bosses[index];
-
-        const reward = document.createElement("p");
-
-        reward.className = "reward-text";
-
-        reward.textContent =
-            "⚡ 能量獎勵：" +
-            boss.rewardMin + "～" +
-            boss.rewardMax + " 點";
-
-        card.appendChild(reward);
-
-    });
-
-};
-
-// =================================
-// 戰鬥開始
-// =================================
-
-const originalStartBattle = startBattle;
-
-startBattle = function(index) {
-
-    battleToken++;
-
-    specialCooldown = 0;
-
-    shieldTurns = 0;
-
-    originalStartBattle(index);
-
-    const hero = getHero();
-
-    const playerCard = document.getElementById("playerCard");
-
-    playerCard.querySelector("h2").textContent =
-        "🛡️ " + hero.name;
-
-    const playerImage = playerCard.querySelector("img");
-
-    playerImage.src = hero.image;
-
-    playerImage.alt = hero.name;
-
-    playerImage.onerror = function() {
-
-        this.onerror = null;
-
-        this.src =
-            "https://placehold.co/400x400/183153/ffffff?text=Hero";
-
-    };
-
-    document.getElementById("battleTitle").textContent =
-        "⚔️ " + hero.name + " VS " + currentBoss.name;
-
-    document.getElementById("battleLog").textContent =
-        currentBoss.name + " 出現在洞窟深處！" +
-        hero.name + " 準備迎戰！";
-
-    setTurnStatus("輪到" + hero.name + "行動！");
-
-    updateUI();
-
-};
-
-// =================================
-// 更新戰鬥畫面
-// =================================
-
-const originalUpdateUI = updateUI;
-
-updateUI = function() {
-
-    originalUpdateUI();
-
-    const hero = getHero();
-
-    specialButton.textContent =
-        specialCooldown > 0
-        ? "⏳ " + hero.skill +
-          "（冷卻 " + specialCooldown + "）"
-        : "✨ " + hero.skill;
-
-    document.querySelectorAll(".actions button")
-        .forEach(button => {
-
-            button.disabled = busy || gameOver;
-
-        });
-
-    specialButton.disabled =
-        busy || gameOver || specialCooldown > 0;
-
-    specialInfo.textContent =
-        "專屬技能：" + hero.skill +
-        (shieldTurns > 0
-            ? "｜護盾剩餘 " + shieldTurns + " 回合"
-            : "");
-
-};
-
-// =================================
-// 自動切換冒險者名稱
-// =================================
-
-const originalLog = log;
-
-log = function(message) {
-
-    originalLog(
-        message.replaceAll("黃俊凱", getHero().name)
-    );
-
-};
-
-const originalSetTurnStatus = setTurnStatus;
-
-setTurnStatus = function(message) {
-
-    originalSetTurnStatus(
-        message.replaceAll("黃俊凱", getHero().name)
-    );
-
-};
-
-// =================================
-// 冒險者特殊技能
-// =================================
-
-function useHeroSkill() {
-
-    if (
-        gameOver ||
-        busy ||
-        !currentBoss ||
-        specialCooldown > 0
-    ) return;
-
-    busy = true;
-
-    const hero = getHero();
-
-    specialCooldown = hero.cooldown + 1;
-
-    log("✨ " + hero.name +
-        " 發動【" + hero.skill + "】！");
-
-    if (selectedHero === 0) {
-
-        const damage = Math.min(
-            bossHp,
-            Math.max(1, Math.floor(maxBossHp * 0.08))
-        );
-
-        const before = playerHp;
-
-        playerHp = Math.min(
-            getMaxPlayerHp(),
-            playerHp + Math.floor(getMaxPlayerHp() * 0.08)
-        );
-
-        const recovered = playerHp - before;
-
-        bossHp -= damage;
-
-        animateCard("bossCard", "hit");
-
-        showNumber("bossCard", damage);
-
-        showNumber("playerCard", recovered, "heal");
-
-        log(
-            "🔥 勇者爆發造成 " + damage +
-            " 點傷害，恢復 " + recovered + " HP！"
-        );
-
-        // 保留終極 Boss 反傷能力
-        if (currentBoss.reflectRate && bossHp > 0) {
-
-            const reflected = Math.min(
-                playerHp,
-                Math.floor(damage * currentBoss.reflectRate)
-            );
-
-            playerHp -= reflected;
-
-            showNumber("playerCard", reflected);
-
-            log("🪞 Boss 反傷：" + reflected);
-
-        }
-
-    } else {
-
-        shieldTurns = 2;
-
-        animateCard("playerCard", "defend-glow");
-
-        log("🌌 星辰護盾啟動！減傷 75%！");
-
-    }
-
-    updateUI();
-
-    if (checkResult()) return;
-
-    bossTurn();
-
-}
-
-// =================================
-// 玩家普通攻擊
-// =================================
-
-playerAttack = function() {
-
-    if (gameOver || busy || !currentBoss) return;
-
-    busy = true;
-
-    const damage =
-        Math.floor(Math.random() * 31) +
-        40 + getAttackBonus();
-
-    const actualDamage = Math.min(bossHp, damage);
-
-    bossHp -= actualDamage;
-
-    animateCard("playerCard", "attack-motion");
-
-    animateCard("bossCard", "hit");
-
-    showNumber("bossCard", actualDamage);
-
-    document.getElementById("battle").classList.add("flash");
-
-    setTimeout(() => {
-        document.getElementById("battle").classList.remove("flash");
-    }, 250);
-
-    log("⚔️ " + getHero().name +
-        " 造成 " + actualDamage + " 點傷害！");
-
-    if (currentBoss.reflectRate && bossHp > 0) {
-
-        let reflected = Math.max(
-            1,
-            Math.floor(actualDamage * currentBoss.reflectRate)
-        );
-
-        if (shieldTurns > 0) {
-            reflected = Math.floor(reflected * 0.25);
-        }
-
-        reflected = Math.min(playerHp, reflected);
-
-        playerHp -= reflected;
-
-        animateCard("playerCard", "hit");
-
-        showNumber("playerCard", reflected);
-
-        log("🪞 Boss 反傷：" + reflected);
-
-    }
-
-    updateUI();
-
-    if (checkResult()) return;
-
-    bossTurn();
-
-};
-
-// =================================
-// Boss 回合
-// 保留原本技能傷害及戰鬥機制
-// =================================
-
-bossTurn = function() {
-
-    const token = battleToken;
-
-    setTurnStatus(
-        "⚠ " + currentBoss.name + " 正在蓄力……"
-    );
-
-    updateUI();
-
-    setTimeout(() => {
-
-        if (
-            token !== battleToken ||
-            gameOver ||
-            !currentBoss
-        ) return;
-
-        const hitCount =
-            currentBoss.doubleAttack ? 2 : 1;
-
-        for (let hit = 1; hit <= hitCount; hit++) {
-
-            if (playerHp <= 0) break;
-
-            const useSkill = Math.random() < 0.6;
-
-            let damage;
-            let message;
-
-            if (useSkill) {
-
-                const skill = currentBoss.skills[
-                    Math.floor(
-                        Math.random() * currentBoss.skills.length
-                    )
-                ];
-
-                damage = skill.damage;
-
-                message =
-                    "💥 " + currentBoss.name +
-                    " 發動【" + skill.name + "】！";
-
-            } else {
-
-                damage = currentBoss.attack;
-
-                message =
-                    "👊 " + currentBoss.name +
-                    " 發動普通攻擊！";
-
-            }
-
-            if (defending) {
-
-                damage = Math.floor(
-                    damage * (1 - getDefenseReduction())
-                );
-
-                message += " 防禦減傷！";
-
-            }
-
-            if (shieldTurns > 0) {
-
-                damage = Math.floor(damage * 0.25);
-
-                message += " 星辰護盾減傷 75%！";
-
-            }
-
-            const actualDamage =
-                Math.min(playerHp, damage);
-
-            playerHp -= actualDamage;
-
-            animateCard("bossCard", "attack-motion");
-
-            animateCard("playerCard", "hit");
-
-            showNumber("playerCard", actualDamage);
-
-            log(
-                message + " 第 " + hit +
-                " 擊造成 " + actualDamage + " 點傷害！"
-            );
-
-            // 保留原本吸血能力
-            if (currentBoss.lifestealRate) {
-
-                const before = bossHp;
-
-                bossHp = Math.min(
-                    maxBossHp,
-                    bossHp + Math.floor(
-                        actualDamage *
-                        currentBoss.lifestealRate
-                    )
-                );
-
-                const recovered = bossHp - before;
-
-                if (recovered > 0) {
-
-                    showNumber("bossCard", recovered, "heal");
-
-                    log(
-                        "Boss 吸血回復 " +
-                        recovered + " HP！"
-                    );
-
-                }
-
-            }
-
-        }
-
-        defending = false;
-
-        if (shieldTurns > 0) shieldTurns--;
-
-        if (specialCooldown > 0) specialCooldown--;
-
-        if (!checkResult()) {
-
-            busy = false;
-
-            setTurnStatus(
-                "輪到" + getHero().name + "行動！"
-            );
-
-        }
-
-        updateUI();
-
-    }, 950);
-
-};
-
-// =================================
-// 勝負判定及能量獎勵
-// =================================
-
-checkResult = function() {
-
-    if (gameOver) return true;
-
-    if (bossHp <= 0) {
-
-        gameOver = true;
-
-        busy = false;
-
-        const reward = getEnergyReward(currentBoss);
-
-        progress.points += reward;
-
-        const bossIndex = bosses.indexOf(currentBoss);
-
-        if (!progress.defeatedBosses.includes(bossIndex)) {
-
-            progress.defeatedBosses.push(bossIndex);
-
-        }
-
-        progress.bossWins[currentBoss.name] =
-            (progress.bossWins[currentBoss.name] || 0) + 1;
-
-        saveProgress();
-
-        renderBosses();
-
-        document.getElementById("result").textContent =
-            "🏆 勝利！" + getHero().name +
-            " 成功擊敗 " + currentBoss.name +
-            "！⚡ 獲得 " + reward + " 點能量！";
-
-        log("🎁 隨機獲得 " + reward + " 點能量！");
-
-        setTurnStatus("🏆 挑戰成功！");
-
-        updateUI();
-
-        return true;
-
-    }
-
-    if (playerHp <= 0) {
-
-        gameOver = true;
-
-        busy = false;
-
-        document.getElementById("result").textContent =
-            "挑戰失敗！" + getHero().name +
-            " 需要重新修練！";
-
-        setTurnStatus("挑戰結束");
-
-        updateUI();
-
-        return true;
-
-    }
-
-    return false;
-
-};
-
-// =================================
-// 返回選單
-// =================================
-
-const originalBackToMenu = backToMenu;
-
-backToMenu = function() {
-
-    battleToken++;
-
-    gameOver = true;
-
-    busy = false;
-
-    originalBackToMenu();
-
-    renderHeroes();
-
-};
-
-// =================================
-// 初始化新增功能
-// =================================
-
-renderHeroes();
-
-renderBosses();
-
-updateUpgradeUI();
-
+function commit(){saveProgress();renderRPG();}
+function chooseHero(i){progress.selectedHero=i;commit();}
+function evolve(i){const e=progress.evolution[i];if(e>=3||progress.points<costs[e+1])return;progress.points-=costs[e+1];progress.evolution[i]++;commit();}
+function equip(id){const i=progress.inventory.find(x=>x.id===id);if(!i)return;if(progress.equipped[i.slot]===id)delete progress.equipped[i.slot];else progress.equipped[i.slot]=id;commit();}
+function salvage(id){const i=progress.inventory.find(x=>x.id===id);if(!i)return;if(progress.equipped[i.slot]===id)delete progress.equipped[i.slot];progress.inventory=progress.inventory.filter(x=>x.id!==id);progress.points+=i.tier+1;commit();}
+function rebirth(){const total=['attack','hp','defense','heal'].reduce((a,k)=>a+progress[k+'Level'],0);if(total<100*(progress.rebirth+1)){alert('強化總等級不足');return;}if(!confirm('確定轉生？'))return;for(const k of ['attack','hp','defense','heal'])progress[k+'Level']=0;progress.points=0;progress.rebirth++;commit();}
+function claim(id){const a=achievements.find(x=>x[0]===id);if(!a||!a[2]()||progress.claimed.includes(id))return;progress.claimed.push(id);progress.points+=a[3];commit();}
+function wearTitle(id){const a=achievements.find(x=>x[0]===id);if(a&&progress.claimed.includes(id)){progress.title=a[1];commit();}}
+function dropGear(guaranteed=false){const r=Math.random();let t=r<.001?4:r<.011?3:r<.061?2:r<.211?1:r<.611?0:-1;if(guaranteed)t=Math.max(2,t);if(t<0)return;const slot=slots[rand(0,2)], scale=[1,3,8,20,50][t];const item={id:progress.nextItem++,slot,tier:t,atk:slot==='武器'?100*scale:0,hp:slot==='護甲'?500*scale:0,chance:slot==='飾品'?[.01,.02,.05,.08,.12][t]:0};progress.inventory.push(item);log('🎁 掉落 '+tiers[t]+' '+slot);}
+const oldRender=renderBosses;renderBosses=function(){oldRender();[...document.querySelectorAll('#bossList .boss-card,#ultimateBossList .boss-card')].forEach((c,i)=>{const p=document.createElement('p');p.textContent='能量 '+ranges[i].join('～');c.append(p);});};
+const oldStart=startBattle;startBattle=function(i){towerBattle=false;begin(bosses[i]);};
+function startTower(){const f=progress.tower;const scale=Math.pow(1.15,Math.min(f-1,4000));const hp=Math.min(Number.MAX_SAFE_INTEGER,Math.floor(500*scale*(f%10===0?3:1)));const atk=Math.min(Number.MAX_SAFE_INTEGER,Math.floor(45*scale));towerBattle=true;begin({name:'高塔 '+f+'F '+(f%10===0?'特殊魔王':'守衛'),image:placeholder,hp,attack:atk,skills:[{name:'高塔震盪',damage:Math.min(Number.MAX_SAFE_INTEGER,Math.floor(atk*1.5))}]});}
+function begin(b){battleToken++;currentBoss=b;bossHp=maxBossHp=b.hp;playerHp=getMaxPlayerHp();busy=gameOver=defending=raging=false;el('selection').style.display='none';el('battle').style.display='block';el('bossCard').classList.remove('rage');el('playerCard').querySelector('h2').textContent=hero().name;const im=el('playerCard').querySelector('img');im.src=hero().image;im.onerror=()=>{im.onerror=null;im.src=placeholder};el('bossImage').src=b.image||placeholder;el('bossImage').onerror=()=>{el('bossImage').onerror=null;el('bossImage').src=placeholder};el('bossName').textContent=b.name;el('battleTitle').textContent=hero().name+' VS '+b.name;el('bossSkills').textContent=b.skills.map(x=>x.name).join('、');el('result').textContent='';el('battleLog').textContent='挑戰開始！';setTurnStatus('輪到 '+hero().name+' 行動');updateUI();}
+const oldUI=updateUI;updateUI=function(){oldUI();document.querySelectorAll('.actions button').forEach(b=>b.disabled=busy||gameOver);el('bossName').textContent=currentBoss.name+(raging?'・第二型態':'');};
+function rageCheck(){if(!raging&&bossHp>0&&bossHp<=maxBossHp*.5){raging=true;el('bossCard').classList.add('rage');log('⚡ 第二型態啟動！攻擊與技能傷害 ×1.5');}}
+playerAttack=function(){if(busy||gameOver||!currentBoss)return;busy=true;let d=Math.floor((rand(40,70)+getAttackBonus())*multiplier());if(Math.random()<chance()){progress.passives++;d=progress.selectedHero===0?d*crit[stage()]:d+Math.floor(bossHp*erosion[stage()]);log('✨ '+hero().skill+' 發動！');}d=Math.min(bossHp,d);bossHp-=d;animateCard('playerCard','attack-motion');animateCard('bossCard','hit');showNumber('bossCard',d);log('普通攻擊：'+d);if(currentBoss.reflectRate&&bossHp>0){const r=Math.min(playerHp,Math.max(1,Math.floor(d*currentBoss.reflectRate)));playerHp-=r;showNumber('playerCard',r);log('反傷：'+r);}rageCheck();updateUI();if(!checkResult())bossTurn();};
+playerDefend=function(){if(busy||gameOver||!currentBoss)return;busy=true;defending=true;animateCard('playerCard','defend-glow');bossTurn();};
+playerHeal=function(){if(busy||gameOver||!currentBoss)return;busy=true;const h=Math.min(getMaxPlayerHp()-playerHp,getHealAmount());playerHp+=h;showNumber('playerCard',h,'heal');animateCard('playerCard','heal-glow');bossTurn();};
+bossTurn=function(){const token=battleToken;setTurnStatus('Boss 蓄力中');updateUI();setTimeout(()=>{if(token!==battleToken||gameOver||!currentBoss)return;for(let i=0;i<(currentBoss.doubleAttack?2:1)&&playerHp>0;i++){const sk=Math.random()<.6?currentBoss.skills[rand(0,currentBoss.skills.length-1)]:null;let d=(sk?sk.damage:currentBoss.attack)*(raging?1.5:1);if(defending)d*=1-getDefenseReduction();d=Math.min(playerHp,Math.floor(d));playerHp-=d;showNumber('playerCard',d);animateCard('playerCard','hit');log((sk?sk.name:'普通攻擊')+'：'+d);if(currentBoss.lifestealRate)bossHp=Math.min(maxBossHp,bossHp+Math.floor(d*currentBoss.lifestealRate));}defending=false;busy=false;updateUI();if(!checkResult())setTurnStatus('輪到 '+hero().name+' 行動');},950);};
+checkResult=function(){if(gameOver)return true;if(bossHp>0&&playerHp>0)return false;gameOver=true;busy=false;if(bossHp<=0){const i=bosses.indexOf(currentBoss);const r=towerBattle?rand(Math.min(40,progress.tower),Math.min(50,progress.tower+5)):rand(...ranges[i]);progress.points+=r;progress.totalEnergy+=r;progress.totalWins++;if(towerBattle){dropGear(progress.tower%50===0);progress.tower++;}else{if(!progress.defeatedBosses.includes(i))progress.defeatedBosses.push(i);progress.bossWins[currentBoss.name]=(progress.bossWins[currentBoss.name]||0)+1;dropGear();}el('result').textContent='🏆 勝利！獲得 '+r+' 能量';}else el('result').textContent='挑戰失敗，請再試一次';commit();renderBosses();updateUI();return true;};
+backToMenu=function(){battleToken++;gameOver=true;busy=false;currentBoss=null;el('battle').style.display='none';el('selection').style.display='block';commit();renderBosses();};
+const oldBuy=buyUpgrade;buyUpgrade=function(...args){oldBuy(...args);renderRPG();};
+renderBosses();updateUpgradeUI();renderRPG();
 </script>
-    
-<style>
-
-/* 被動技能發動特效 */
-
-.passive-flash {
-    animation: passiveFlash .8s ease;
-}
-
-@keyframes passiveFlash {
-    0%, 100% {
-        box-shadow: none;
-    }
-
-    50% {
-        box-shadow: 0 0 50px #c084fc;
-        border-color: #e9baff;
-        filter: brightness(1.5);
-    }
-}
-
-.passive-banner {
-    color: #ffd166;
-    font-size: 24px;
-    font-weight: bold;
-    text-shadow: 0 0 15px #a855f7;
-    animation: passiveAppear .8s ease;
-}
-
-@keyframes passiveAppear {
-    0% {
-        opacity: 0;
-        transform: scale(.5);
-    }
-
-    50% {
-        opacity: 1;
-        transform: scale(1.15);
-    }
-
-    100% {
-        transform: scale(1);
-    }
-}
-
-</style>
-
-<script>
-
-// =================================
-// 中性遊戲文字
-// =================================
-
-document.querySelector("header h1").textContent =
-    "⚔️ 海洋大學：洞窟之戰 ⚔️";
-
-document.querySelector(".subtitle").textContent =
-    "選擇冒險者，挑戰洞窟守護者！";
-
-document.querySelector(".ultimate-boss-section h2").textContent =
-    "☠️ 終極魔王 ☠️";
-
-document.querySelector(".upgrade-panel h2").textContent =
-    "⚡ 冒險者強化中心";
-
-document.querySelector(".upgrade-panel p").textContent =
-    "擊敗 Boss 獲得能量，永久提升冒險者能力！";
-
-const neutralSkills = [
-    ["能量吸收", "幻影翻轉"],
-    ["暗影幻術", "黑暗裁決"],
-    ["守護之卡", "狂暴重擊"],
-    ["香草幻境", "幻獸召喚"],
-    ["星光彈", "冰霜風暴"],
-    ["帝國競技之力"],
-    ["雷霆審判"],
-    ["鏡界反噬", "能量吸收", "雙重裁決"]
-];
-
-bosses.forEach((boss, index) => {
-    boss.skills.forEach((skill, i) => {
-        skill.name = neutralSkills[index][i];
-    });
-});
-
-// =================================
-// 冒險者被動技能設定
-// =================================
-
-adventurers[0].skill = "戰神暴擊";
-
-adventurers[0].description =
-    "普通攻擊時，有 10% 機率造成雙倍傷害。";
-
-adventurers[0].passiveChance = 0.10;
-
-adventurers[1].skill = "虛空侵蝕";
-
-adventurers[1].description =
-    "普通攻擊時，有 10% 機率額外扣除 Boss 當前血量的 20%。";
-
-adventurers[1].passiveChance = 0.10;
-
-// =================================
-// 移除主動技能與冷卻系統
-// =================================
-
-specialButton.remove();
-
-specialCooldown = 0;
-
-shieldTurns = 0;
-
-useHeroSkill = function() {
-    return;
-};
-
-// =================================
-// 更新冒險者選擇畫面
-// =================================
-
-renderHeroes = function() {
-
-    const list = document.getElementById("heroList");
-
-    list.innerHTML = "";
-
-    adventurers.forEach((hero, index) => {
-
-        const card = document.createElement("div");
-
-        card.className = "adventurer-card" +
-            (selectedHero === index ? " selected" : "");
-
-        card.innerHTML = `
-
-            <img src="${hero.image}"
-                onerror="this.onerror=null;this.src='https://placehold.co/400x400/183153/ffffff?text=Hero'">
-
-            <h3>${hero.name}</h3>
-
-            <p style="color:#c084fc;font-weight:bold">
-                ${index === 0 ? "🔥" : "🌌"}
-                被動技能：${hero.skill}
-            </p>
-
-            <p>${hero.description}</p>
-
-            <p style="color:#ffd166">
-                觸發機率：10%
-            </p>
-
-            <p style="color:#b9d8ff">
-                自動觸發｜無冷卻時間
-            </p>
-
-            <p style="color:#42d392">
-                ${selectedHero === index
-                    ? "✓ 目前使用"
-                    : "點擊選擇"}
-            </p>
-
-        `;
-
-        card.onclick = () => {
-
-            selectedHero = index;
-
-            progress.selectedHero = index;
-
-            saveProgress();
-
-            renderHeroes();
-
-        };
-
-        list.appendChild(card);
-
-    });
-
-};
-
-// =================================
-// 被動技能發動提示
-// =================================
-
-function showPassiveEffect(skillName) {
-
-    const card = document.getElementById("playerCard");
-
-    card.classList.remove("passive-flash");
-
-    void card.offsetWidth;
-
-    card.classList.add("passive-flash");
-
-    const banner = document.createElement("div");
-
-    banner.className = "passive-banner";
-
-    banner.textContent = "✨ " + skillName + " 發動！";
-
-    card.appendChild(banner);
-
-    setTimeout(() => {
-
-        card.classList.remove("passive-flash");
-
-        banner.remove();
-
-    }, 1000);
-
-}
-
-// =================================
-// 更新戰鬥介面
-// =================================
-
-updateUI = function() {
-
-    originalUpdateUI();
-
-    const hero = getHero();
-
-    specialInfo.innerHTML = `
-
-        <strong style="color:#c084fc">
-            ✨ 被動技能：${hero.skill}
-        </strong>
-
-        <p>${hero.description}</p>
-
-        <span style="color:#ffd166">
-            觸發機率：10%｜無冷卻
-        </span>
-
-    `;
-
-    document.querySelectorAll(".actions button")
-        .forEach(button => {
-
-            button.disabled = busy || gameOver;
-
-        });
-
-};
-
-// =================================
-// 普通攻擊與被動技能判定
-// =================================
-
-playerAttack = function() {
-
-    if (gameOver || busy || !currentBoss) return;
-
-    busy = true;
-
-    const hero = getHero();
-
-    // 原本的普通攻擊傷害
-
-    const baseDamage =
-        Math.floor(Math.random() * 31) +
-        40 + getAttackBonus();
-
-    let damage = baseDamage;
-
-    let extraDamage = 0;
-
-    // 記錄攻擊前的 Boss 血量
-
-    const hpBeforeAttack = bossHp;
-
-    // 每次普通攻擊獨立判定 10% 機率
-
-    const passiveTriggered =
-        Math.random() < hero.passiveChance;
-
-    if (passiveTriggered) {
-
-        // 黃俊凱：戰神暴擊
-
-        if (selectedHero === 0) {
-
-            damage = baseDamage * 2;
-
-            showPassiveEffect("戰神暴擊");
-
-            log(
-                "🔥 被動技能【戰神暴擊】發動！" +
-                "普通攻擊傷害提升至 200%！"
-            );
-
-        }
-
-        // 王璿安：虛空侵蝕
-
-        if (selectedHero === 1) {
-
-            extraDamage = Math.floor(
-                hpBeforeAttack * 0.20
-            );
-
-            damage = baseDamage + extraDamage;
-
-            showPassiveEffect("虛空侵蝕");
-
-            log(
-                "🌌 被動技能【虛空侵蝕】發動！" +
-                "額外扣除 Boss 當前血量 20%！" +
-                "額外傷害：" + extraDamage
-            );
-
-        }
-
-    }
-
-    // 計算實際傷害
-
-    const actualDamage = Math.min(bossHp, damage);
-
-    bossHp = Math.max(0, bossHp - damage);
-
-    // 戰鬥動畫
-
-    animateCard("playerCard", "attack-motion");
-
-    animateCard("bossCard", "hit");
-
-    showNumber("bossCard", actualDamage);
-
-    document.getElementById("battle")
-        .classList.add("flash");
-
-    setTimeout(() => {
-
-        document.getElementById("battle")
-            .classList.remove("flash");
-
-    }, 250);
-
-    setTurnStatus(
-        "⚔️ " + hero.name + " 發動攻擊！"
-    );
-
-    log(
-        "⚔️ " + hero.name +
-        " 造成 " + actualDamage + " 點傷害！"
-    );
-
-    // =================================
-    // 保留終極 Boss 的反傷能力
-    // =================================
-
-    if (currentBoss.reflectRate && bossHp > 0) {
-
-        const reflected = Math.min(
-
-            playerHp,
-
-            Math.max(
-                1,
-                Math.floor(
-                    actualDamage * currentBoss.reflectRate
-                )
-            )
-
-        );
-
-        playerHp -= reflected;
-
-        animateCard("playerCard", "hit");
-
-        showNumber("playerCard", reflected);
-
-        log(
-            "🪞 " + currentBoss.name +
-            " 發動反傷！反彈 " +
-            reflected + " 點傷害！"
-        );
-
-    }
-
-    updateUI();
-
-    if (checkResult()) return;
-
-    bossTurn();
-
-};
-
-// =================================
-// 初始化被動技能版本
-// =================================
-
-renderHeroes();
-
-renderBosses();
-
-updateUpgradeUI();
-
-</script>
-</body>
-</html>
+</body></html>
