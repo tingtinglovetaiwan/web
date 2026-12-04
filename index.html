@@ -666,6 +666,23 @@ const bosses = [
     attack: 500,
     superBoss: true,
     skills: [{ name: "香山高中賈斯汀的同學", damage: 1200 }]
+},
+{
+    name: "方柏恩",
+    // 將下方 image 的網址替換成方柏恩的照片連結
+    image: "https://cdn.phototourl.com/anon/2026-12-04-6a13114a-20ae-41e2-9596-a74413528513.jpg",
+    hp: 67676767,
+    attack: 67677,
+    superBoss: true,
+    ultimateBoss: true,
+    reflectRate: 0.30,       // 反彈玩家造成傷害的 30%
+    lifestealRate: 0.35,     // 回復本次實際造成傷害的 35%
+    doubleAttack: true,      // 每個 Boss 回合連續攻擊兩次
+    skills: [
+        { name: "鏡界反噬", damage: 12000 },
+        { name: "血宴吞噬", damage: 15000 },
+        { name: "雙重裁決", damage: 10000 }
+    ]
 }
 
 ];
@@ -689,7 +706,8 @@ const defaultProgress = {
     hpLevel: 0,
     defenseLevel: 0,
     healLevel: 0,
-    defeatedBosses: []
+    defeatedBosses: [],
+    bossWins: {}
 };
 
 let progress = loadProgress();
@@ -701,7 +719,8 @@ function loadProgress() {
         return {
             ...defaultProgress,
             ...saved,
-            defeatedBosses: Array.isArray(saved.defeatedBosses) ? saved.defeatedBosses : []
+            defeatedBosses: Array.isArray(saved.defeatedBosses) ? saved.defeatedBosses : [],
+            bossWins: saved.bossWins && typeof saved.bossWins === "object" ? saved.bossWins : {}
         };
     } catch (error) {
         return { ...defaultProgress };
@@ -814,12 +833,14 @@ function renderBosses() {
 
         const hp = document.createElement("p");
         hp.textContent = "HP：" + boss.hp;
-                const skill = document.createElement("p");
+        const wins = document.createElement("p");
+        wins.textContent = "🏆 已擊敗 " + (progress.bossWins[boss.name] || 0) + " 次";
+        const skill = document.createElement("p");
         skill.textContent =
             "技能：" + boss.skills.map(s => s.name).join("、") +
             (boss.superBoss ? "（超級 Boss）" : "");
 
-        card.append(img, title, hp, skill);
+        card.append(img, title, hp, wins, skill);
 
         card.onclick = () => startBattle(index);
 
@@ -963,36 +984,32 @@ function setTurnStatus(message) {
 // =================================
 
 function playerAttack() {
-
     if (gameOver || busy) return;
-
     busy = true;
 
     const damage = Math.floor(Math.random() * 31) + 40 + getAttackBonus();
-
+    const actualDamage = Math.min(bossHp, damage);
     bossHp = Math.max(0, bossHp - damage);
-
     animateCard("playerCard", "attack-motion");
     animateCard("bossCard", "hit");
-
-    showNumber("bossCard", damage);
-
+    showNumber("bossCard", actualDamage);
     document.getElementById("battle").classList.add("flash");
-
-    setTimeout(() => {
-        document.getElementById("battle").classList.remove("flash");
-    }, 250);
-
+    setTimeout(() => document.getElementById("battle").classList.remove("flash"), 250);
     setTurnStatus("⚔ 黃俊凱發動攻擊！");
+    log("⚔️ 黃俊凱揮出強力一擊！造成 " + actualDamage + " 點傷害！");
 
-    log("⚔️ 黃俊凱揮出強力一擊！造成 " + damage + " 點傷害！");
+    // 方柏恩的反傷：玩家攻擊後立即承受一定比例反彈傷害
+    if (currentBoss.reflectRate && bossHp > 0) {
+        const reflected = Math.max(1, Math.floor(actualDamage * currentBoss.reflectRate));
+        playerHp = Math.max(0, playerHp - reflected);
+        animateCard("playerCard", "hit");
+        showNumber("playerCard", reflected);
+        log("🪞 " + currentBoss.name + " 發動反傷！反彈 " + reflected + " 點傷害！");
+    }
 
     updateUI();
-
     if (checkResult()) return;
-
     bossTurn();
-
 }
 
 // =================================
@@ -1054,81 +1071,53 @@ function playerHeal() {
 // =================================
 
 function bossTurn() {
-
     setTurnStatus("⚠ " + currentBoss.name + " 正在蓄力……");
-
     setTimeout(() => {
+        if (gameOver) { busy = false; return; }
 
-        if (gameOver) {
-            busy = false;
-            return;
+        const hitCount = currentBoss.doubleAttack ? 2 : 1;
+        let totalDamage = 0;
+        for (let hit = 1; hit <= hitCount; hit++) {
+            if (playerHp <= 0 || gameOver) break;
+            const useSkill = Math.random() < 0.6;
+            let damage, message;
+            if (useSkill) {
+                const skill = currentBoss.skills[Math.floor(Math.random() * currentBoss.skills.length)];
+                damage = skill.damage;
+                message = "💥 " + currentBoss.name + " 發動【" + skill.name + "】！";
+            } else {
+                damage = currentBoss.attack;
+                message = "👊 " + currentBoss.name + " 發動普通攻擊！";
+            }
+            if (defending) {
+                damage = Math.floor(damage * (1 - getDefenseReduction()));
+                message += " 防禦減傷 " + Math.round(getDefenseReduction() * 100) + "%！";
+            }
+            const actualDamage = Math.min(playerHp, damage);
+            playerHp = Math.max(0, playerHp - damage);
+            totalDamage += actualDamage;
+            animateCard("bossCard", "attack-motion");
+            animateCard("playerCard", "hit");
+            showNumber("playerCard", actualDamage);
+            log(message + " 第 " + hit + " 擊造成 " + actualDamage + " 點傷害！");
+
+            // 吸血：依實際造成的傷害回復 Boss，不能超過最大血量
+            if (currentBoss.lifestealRate && actualDamage > 0) {
+                const healed = Math.floor(actualDamage * currentBoss.lifestealRate);
+                const before = bossHp;
+                bossHp = Math.min(maxBossHp, bossHp + healed);
+                const actualHeal = bossHp - before;
+                if (actualHeal > 0) log("🩸 " + currentBoss.name + " 吸血回復 " + actualHeal + " HP！");
+            }
         }
-
-        const useSkill = Math.random() < 0.6;
-
-        let damage;
-        let message;
-
-        if (useSkill) {
-
-            const skillIndex = Math.floor(Math.random() * currentBoss.skills.length);
-
-            const skill = currentBoss.skills[skillIndex];
-
-            damage = skill.damage;
-
-            message = "💥 " + currentBoss.name +
-                " 發動必殺技【" + skill.name + "】！";
-
-        } else {
-
-            damage = currentBoss.attack;
-
-            message = "👊 " + currentBoss.name + " 發動普通攻擊！";
-
-        }
-
-        if (defending) {
-
-            damage = Math.floor(damage * (1 - getDefenseReduction()));
-
-            message += " 黃俊凱成功防禦，傷害減少 " +
-                Math.round(getDefenseReduction() * 100) + "%！";
-
-        }
-
-        playerHp = Math.max(0, playerHp - damage);
-
-        animateCard("bossCard", "attack-motion");
-
-        animateCard("playerCard", "hit");
-
-        showNumber("playerCard", damage);
-
-        document.getElementById("battle").classList.add("flash");
-
-        setTimeout(() => {
-            document.getElementById("battle").classList.remove("flash");
-        }, 250);
-
-        setTurnStatus("💥 " + currentBoss.name + " 的攻擊命中！");
-
-        log(message + " 造成 " + damage + " 點傷害！");
-
         defending = false;
-
+        if (hitCount === 2) log("⚡ " + currentBoss.name + " 完成連續兩次攻擊！");
         updateUI();
-
         if (!checkResult()) {
-
             busy = false;
-
             setTurnStatus("輪到黃俊凱行動！");
-
         }
-
     }, 950);
-
 }
 
 // =================================
@@ -1152,7 +1141,9 @@ function checkResult() {
         if (!progress.defeatedBosses.includes(bossIndex)) {
             progress.defeatedBosses.push(bossIndex);
         }
+        progress.bossWins[currentBoss.name] = (progress.bossWins[currentBoss.name] || 0) + 1;
         saveProgress();
+        renderBosses();
         log("🎁 擊敗獎勵：隨機獲得 " + reward + " 點強化點數！");
         document.getElementById("result").textContent += "\n🎁 隨機獲得 " + reward + " 點強化點數！";
 
